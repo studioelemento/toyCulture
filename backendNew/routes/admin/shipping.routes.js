@@ -2,10 +2,8 @@ import express from "express";
 import { authenticateUser } from "../../middlewares/auth.middleware.js";
 import { checkAdminRole } from "../../middlewares/admin.middleware.js";
 import {
-  createPincodeController,
-  listPincodesController,
-  togglePincodeController,
-  updatePincodeController,
+  getShippingSettingsController,
+  updateShippingSettingsController,
 } from "../../controllers/admin/shipping.controller.js";
 
 const router = express.Router();
@@ -13,9 +11,7 @@ const router = express.Router();
 router.use(authenticateUser);
 router.use(checkAdminRole);
 
-router.get("/", listPincodesController);
-router.post("/", createPincodeController);
-router.put("/:id", updatePincodeController);
-router.patch("/:id/toggle", togglePincodeController);
+router.get("/settings", getShippingSettingsController);
+router.put("/settings", updateShippingSettingsController);
 
 export default router;

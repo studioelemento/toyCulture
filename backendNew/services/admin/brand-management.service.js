@@ -2,7 +2,7 @@ import { prisma } from "../../config/prisma.js";
 
 export const addBrandService = async (value) => {
     const existingBrand = await prisma.brand.findFirst({
-        where: { name: { equals: value.name, mode: "insensitive" } },
+        where: { name: { equals: value.name } },
     });
     if (existingBrand) {
         const err = new Error("Brand name already exists");
@@ -20,7 +20,7 @@ export const getAllBrandService = async (query) => {
 
     const where = {};
     if (search) {
-        where.name = { contains: search, mode: "insensitive" };
+        where.name = { contains: search };
     }
 
     const [data, total] = await Promise.all([
@@ -56,7 +56,7 @@ export const editBrandService = async (id, data) => {
 
     const existingWithName = await prisma.brand.findFirst({
         where: {
-            name: { equals: data.name, mode: "insensitive" },
+            name: { equals: data.name },
             NOT: { id },
         },
     });

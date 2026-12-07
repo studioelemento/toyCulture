@@ -101,17 +101,17 @@ export const getSearchDataService = async (query = {}, user = null) => {
 
     if (search) {
         where.OR = [
-            { name:        { contains: search, mode: "insensitive" } },
-            { description: { contains: search, mode: "insensitive" } },
+            { name:        { contains: search } },
+            { description: { contains: search } },
         ];
     }
 
     if (category) {
-        where.category = { name: { equals: category, mode: "insensitive" } };
+        where.category = { name: { equals: category } };
     }
 
     if (brand) {
-        where.brand = { name: { equals: brand, mode: "insensitive" } };
+        where.brand = { name: { equals: brand } };
     }
 
     let wishlistedIds = new Set();

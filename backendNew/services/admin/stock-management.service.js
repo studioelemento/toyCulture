@@ -19,9 +19,9 @@ export const getAllProductsStockService = async (query) => {
 
     if (search) {
         where.OR = [
-            { sku: { contains: search, mode: "insensitive" } },
-            { product: { name: { contains: search, mode: "insensitive" } } },
-            { product: { category: { name: { contains: search, mode: "insensitive" } } } },
+            { sku: { contains: search } },
+            { product: { name: { contains: search } } },
+            { product: { category: { name: { contains: search } } } },
         ];
     }
 
@@ -88,8 +88,8 @@ export const getAllProductsStockService = async (query) => {
     }
     if (search) {
         prodWhere.OR = [
-            { name: { contains: search, mode: "insensitive" } },
-            { category: { name: { contains: search, mode: "insensitive" } } },
+            { name: { contains: search } },
+            { category: { name: { contains: search } } },
         ];
     }
 

@@ -16,6 +16,7 @@ export const CartDrawer = () => {
     subtotal,
     totalItemsCount,
     showToast,
+    freeShippingThreshold,
   } = useCart();
   const { isLoggedIn, isBootstrapping, openAuthDrawer } = useAuth();
   const navigate = useNavigate();
@@ -37,7 +38,6 @@ export const CartDrawer = () => {
 
   if (!isCartOpen) return null;
 
-  const freeShippingThreshold = 2000;
   const amountForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
   const freeShippingProgress = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 

@@ -39,9 +39,11 @@ export default function MyOrderDetailes() {
     let isMounted = true;
     if (!id) return;
 
-    const fetchOrderDetail = async () => {
+    const terminal = new Set(['DELIVERED', 'CANCELLED', 'RETURNED', 'REFUNDED']);
+
+    const fetchOrderDetail = async ({ silent = false } = {}) => {
       try {
-        setLoading(true);
+        if (!silent) setLoading(true);
         const json = await api.get(`/api/order/${id}`);
         if (json.status === 'success' && json.data) {
           if (isMounted) setLiveOrder(json.data);
@@ -49,15 +51,33 @@ export default function MyOrderDetailes() {
           setLiveOrder(null);
         }
       } catch (err) {
-        console.error('Failed to load order detail:', err);
-        if (isMounted) setLiveOrder(null);
+        if (!silent) console.error('Failed to load order detail:', err);
+        if (isMounted && !silent) setLiveOrder(null);
       } finally {
-        if (isMounted) setLoading(false);
+        if (isMounted && !silent) setLoading(false);
       }
     };
 
     fetchOrderDetail();
-    return () => { isMounted = false; };
+
+    const poll = setInterval(async () => {
+      if (!isMounted) return;
+      try {
+        const json = await api.get(`/api/order/${id}`);
+        if (json.status !== 'success' || !json.data) return;
+        setLiveOrder(json.data);
+        if (terminal.has(String(json.data.status || '').toUpperCase())) {
+          clearInterval(poll);
+        }
+      } catch {
+        /* silent refresh */
+      }
+    }, 45000);
+
+    return () => {
+      isMounted = false;
+      clearInterval(poll);
+    };
   }, [id, currentUser]);
 
   const { displayName, displayEmail, initials } = accountIdentity(currentUser);
@@ -377,6 +397,30 @@ export default function MyOrderDetailes() {
                   Tracking will appear here once your order ships.
                 </p>
               )}
+
+              {Array.isArray(liveOrder?.status_history) && liveOrder.status_history.length > 0 ? (
+                <div className="rounded-2xl border border-slate-100 bg-white p-4 space-y-2">
+                  <h4 className="text-xs font-black text-slate-800 uppercase tracking-wide">Activity</h4>
+                  <ul className="space-y-2 max-h-40 overflow-y-auto">
+                    {[...liveOrder.status_history].reverse().map((entry, idx) => (
+                      <li key={idx} className="text-[11px] text-slate-600 flex justify-between gap-2">
+                        <span className="font-bold text-slate-800">{entry.status}</span>
+                        <span className="text-slate-400 shrink-0">
+                          {entry.timestamp
+                            ? new Date(entry.timestamp).toLocaleString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })
+                            : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="text-[10px] text-slate-400">Updates automatically every 45s while order is active.</p>
+                </div>
+              ) : null}
 
             </div>
 

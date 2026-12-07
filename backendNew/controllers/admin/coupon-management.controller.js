@@ -44,8 +44,8 @@ export const getAllCouponsController = async (req, res, next) => {
 
         if (q) {
             where.OR = [
-                { code:        { contains: q, mode: "insensitive" } },
-                { description: { contains: q, mode: "insensitive" } },
+                { code:        { contains: q } },
+                { description: { contains: q } },
             ];
         }
 

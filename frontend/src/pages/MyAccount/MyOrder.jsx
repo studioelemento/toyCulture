@@ -456,11 +456,11 @@ export default function MyOrder() {
                   <div className="hidden lg:flex flex-col items-end gap-1.5 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                     {order.hasTrack && (
                       <button
-                        onClick={() => alert(`Tracking Order #${order.id}: Package in transit via BlueDart.`)}
+                        onClick={() => navigate(`/account/orders/${order.rawId || order.id}`)}
                         className="flex items-center gap-1.5 text-xs font-bold text-[#4F46E5] bg-[#EEF2FF] hover:bg-indigo-100 px-4 py-2 rounded-xl transition-colors"
                       >
                         <Truck size={14} />
-                        <span>Track Order</span>
+                        <span>{order.tracking_number ? 'Track Order' : 'View Status'}</span>
                       </button>
                     )}
 

@@ -1,41 +1,25 @@
 import {
-  createServiceablePincode,
-  listServiceablePincodes,
-  toggleServiceablePincode,
-  updateServiceablePincode,
+  getShippingSettingsService,
+  updateShippingSettingsService,
 } from "../../services/admin/shipping.service.js";
 
-export async function listPincodesController(req, res, next) {
+export async function getShippingSettingsController(req, res, next) {
   try {
-    const result = await listServiceablePincodes(req.query);
-    return res.status(200).json({ success: true, data: result });
+    const settings = await getShippingSettingsService();
+    return res.status(200).json({ success: true, data: settings });
   } catch (error) {
     next(error);
   }
 }
 
-export async function createPincodeController(req, res, next) {
+export async function updateShippingSettingsController(req, res, next) {
   try {
-    const row = await createServiceablePincode(req.body);
-    return res.status(201).json({ success: true, data: row });
-  } catch (error) {
-    next(error);
-  }
-}
-
-export async function updatePincodeController(req, res, next) {
-  try {
-    const row = await updateServiceablePincode(req.params.id, req.body);
-    return res.status(200).json({ success: true, data: row });
-  } catch (error) {
-    next(error);
-  }
-}
-
-export async function togglePincodeController(req, res, next) {
-  try {
-    const row = await toggleServiceablePincode(req.params.id);
-    return res.status(200).json({ success: true, data: row });
+    const settings = await updateShippingSettingsService(req.body);
+    return res.status(200).json({
+      success: true,
+      message: "Shipping settings updated",
+      data: settings,
+    });
   } catch (error) {
     next(error);
   }

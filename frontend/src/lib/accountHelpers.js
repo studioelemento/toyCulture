@@ -94,6 +94,8 @@ export function mapStoreOrder(order) {
   return {
     id: order.order_number || order.id?.slice(0, 8),
     rawId: order.id,
+    tracking_number: order.tracking_number || '',
+    carrier: order.carrier || '',
     date: dateFormatted,
     time: timeFormatted,
     itemsCount: `${order.items?.length || 1} item${order.items?.length === 1 ? '' : 's'}`,

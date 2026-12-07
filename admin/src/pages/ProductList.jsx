@@ -44,7 +44,7 @@ export default function ProductList() {
   };
 
   const handleDelete = async (id, name) => {
-    if (!window.confirm(`Are you sure you want to delete "${name}" from PostgreSQL database?`)) return;
+    if (!window.confirm(`Are you sure you want to delete "${name}" from MySQL database?`)) return;
 
     try {
       await api.delete(`/api/v1/products/${id}`);
@@ -83,7 +83,7 @@ export default function ProductList() {
             <span>Product Catalog</span>
           </h1>
           <p className="text-slate-400 text-xs mt-1">
-            Total {products.length} products stored in PostgreSQL database
+            Total {products.length} products stored in MySQL database
           </p>
         </div>
 
@@ -151,7 +151,7 @@ export default function ProductList() {
         {loading ? (
           <div className="p-16 text-center text-slate-400 text-sm">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-4 border-indigo-500 border-t-transparent mb-3"></div>
-            <p>Loading products from PostgreSQL...</p>
+            <p>Loading products from MySQL...</p>
           </div>
         ) : filteredProducts.length === 0 ? (
           <div className="p-16 text-center">

@@ -1,94 +1,80 @@
 import { prisma } from "../../config/prisma.js";
 import ErrorWithStatus from "../../config/ErrorWithStatus.js";
 import { HTTP_RES } from "../../utils/CONSTANTS.js";
-import { isValidPincodeFormat, normalizePincode } from "../../utils/shipping.js";
+import {
+  DEFAULT_WEIGHT_TIERS,
+  normalizeWeightTiers,
+} from "../../utils/shipping.js";
 
-export async function listServiceablePincodes(query = {}) {
-  const limit = Math.min(Number(query.limit) || 50, 200);
-  const page = Math.max(Number(query.page) || 1, 1);
-  const search = query.q?.trim() || "";
+const DEFAULT_SETTINGS_ID = "default";
 
-  const where = {};
-  if (search) {
-    where.OR = [
-      { pincode: { contains: search } },
-      { city: { contains: search, mode: "insensitive" } },
-      { state: { contains: search, mode: "insensitive" } },
-    ];
-  }
+export async function ensureShippingSettings() {
+  const existing = await prisma.shippingSettings.findUnique({
+    where: { id: DEFAULT_SETTINGS_ID },
+  });
+  if (existing) return existing;
 
-  const [rows, total] = await Promise.all([
-    prisma.serviceablePincode.findMany({
-      where,
-      orderBy: { pincode: "asc" },
-      skip: limit * (page - 1),
-      take: limit,
-    }),
-    prisma.serviceablePincode.count({ where }),
-  ]);
-
-  return {
-    pincodes: rows,
-    page,
-    pages: Math.ceil(total / limit) || 1,
-    total,
-  };
-}
-
-export async function createServiceablePincode(data) {
-  const pincode = normalizePincode(data.pincode);
-  if (!isValidPincodeFormat(pincode)) {
-    throw new ErrorWithStatus("Invalid pincode", HTTP_RES.BAD_REQUEST);
-  }
-
-  const existing = await prisma.serviceablePincode.findUnique({ where: { pincode } });
-  if (existing) {
-    throw new ErrorWithStatus("Pincode already exists", HTTP_RES.CONFLICT);
-  }
-
-  return prisma.serviceablePincode.create({
+  return prisma.shippingSettings.create({
     data: {
-      pincode,
-      city: data.city?.trim() || null,
-      state: data.state?.trim() || null,
-      cod_allowed: data.cod_allowed !== false,
-      delivery_days_min: Number(data.delivery_days_min) || 3,
-      delivery_days_max: Number(data.delivery_days_max) || 7,
-      extra_delivery_fee: Number(data.extra_delivery_fee) || 0,
-      is_active: data.is_active !== false,
+      id: DEFAULT_SETTINGS_ID,
+      active_method: "FLAT_RATE",
+      flat_fee: 99,
+      free_shipping_threshold: 2000,
+      weight_tiers: DEFAULT_WEIGHT_TIERS,
+      is_active: true,
     },
   });
 }
 
-export async function updateServiceablePincode(id, data) {
-  const existing = await prisma.serviceablePincode.findUnique({ where: { id } });
-  if (!existing) {
-    throw new ErrorWithStatus("Pincode not found", HTTP_RES.NOT_FOUND);
-  }
-
-  const payload = {};
-  if (data.city !== undefined) payload.city = data.city?.trim() || null;
-  if (data.state !== undefined) payload.state = data.state?.trim() || null;
-  if (data.cod_allowed !== undefined) payload.cod_allowed = Boolean(data.cod_allowed);
-  if (data.delivery_days_min !== undefined) {
-    payload.delivery_days_min = Number(data.delivery_days_min) || 3;
-  }
-  if (data.delivery_days_max !== undefined) {
-    payload.delivery_days_max = Number(data.delivery_days_max) || 7;
-  }
-  if (data.extra_delivery_fee !== undefined) {
-    payload.extra_delivery_fee = Number(data.extra_delivery_fee) || 0;
-  }
-  if (data.is_active !== undefined) payload.is_active = Boolean(data.is_active);
-
-  return prisma.serviceablePincode.update({ where: { id }, data: payload });
+export async function getShippingSettingsService() {
+  return ensureShippingSettings();
 }
 
-export async function toggleServiceablePincode(id) {
-  const row = await prisma.serviceablePincode.findUnique({ where: { id } });
-  if (!row) throw new ErrorWithStatus("Pincode not found", HTTP_RES.NOT_FOUND);
-  return prisma.serviceablePincode.update({
-    where: { id },
-    data: { is_active: !row.is_active },
+export async function updateShippingSettingsService(data = {}) {
+  await ensureShippingSettings();
+
+  const payload = {};
+
+  if (data.active_method !== undefined) {
+    const method = String(data.active_method).toUpperCase();
+    if (method !== "FLAT_RATE" && method !== "WEIGHT_BASED") {
+      throw new ErrorWithStatus(
+        "active_method must be FLAT_RATE or WEIGHT_BASED",
+        HTTP_RES.BAD_REQUEST
+      );
+    }
+    payload.active_method = method;
+  }
+
+  if (data.flat_fee !== undefined) {
+    const fee = Number(data.flat_fee);
+    if (!Number.isFinite(fee) || fee < 0) {
+      throw new ErrorWithStatus("flat_fee must be a non-negative number", HTTP_RES.BAD_REQUEST);
+    }
+    payload.flat_fee = fee;
+  }
+
+  if (data.free_shipping_threshold !== undefined) {
+    const threshold = Number(data.free_shipping_threshold);
+    if (!Number.isFinite(threshold) || threshold < 0) {
+      throw new ErrorWithStatus(
+        "free_shipping_threshold must be a non-negative number",
+        HTTP_RES.BAD_REQUEST
+      );
+    }
+    payload.free_shipping_threshold = threshold;
+  }
+
+  if (data.weight_tiers !== undefined) {
+    payload.weight_tiers = normalizeWeightTiers(data.weight_tiers);
+  }
+
+  if (data.is_active !== undefined) {
+    payload.is_active = Boolean(data.is_active);
+  }
+
+  return prisma.shippingSettings.update({
+    where: { id: DEFAULT_SETTINGS_ID },
+    data: payload,
   });
 }

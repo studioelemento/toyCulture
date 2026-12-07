@@ -20,6 +20,21 @@ import { api, ApiError } from "../lib/apiClient";
 
 const emptyCategory = { name: "", parent_id: "", seo_description: "", attributes: [] };
 
+const FALLBACK_ATTR_PRESETS = [
+  { name: "Material", placeholder: "e.g. Non-toxic BPA-free Plastic", hint: "Core material" },
+  { name: "Recommended Age", placeholder: "e.g. 3 to 8 Years", hint: "Age appropriateness" },
+  { name: "Product Dimensions", placeholder: "e.g. 25 x 12 x 10 cm", hint: "L x W x H" },
+  { name: "Item Weight", placeholder: "e.g. 450 grams", hint: "Weight" },
+  { name: "Safety Certifications", placeholder: "e.g. BIS / EN71 Certified", hint: "Testing standard" },
+  { name: "Country of Origin", placeholder: "e.g. India", hint: "Manufacturing country" },
+  { name: "Pieces Count", placeholder: "e.g. 500 pcs", hint: "Total count of pieces" },
+  { name: "Scale", placeholder: "e.g. 1:18 Scale", hint: "Scale ratio" },
+  { name: "Battery Specs", placeholder: "e.g. 7.4V Rechargeable Li-ion", hint: "Battery requirements" },
+  { name: "Assembly Required", placeholder: "e.g. Yes", hint: "Assembly" },
+  { name: "Theme / Series", placeholder: "e.g. Technic / City / Hero", hint: "Series line" },
+  { name: "Warranty", placeholder: "e.g. 6 Months Manufacturer Warranty", hint: "Warranty duration" },
+];
+
 export default function Categories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,6 +44,7 @@ export default function Categories() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState({ text: "", type: "" });
   const [search, setSearch] = useState("");
+  const [attrPresets, setAttrPresets] = useState(FALLBACK_ATTR_PRESETS);
 
   const fetchCategories = async () => {
     setLoading(true);
@@ -42,9 +58,27 @@ export default function Categories() {
     }
   };
 
+  const fetchAttributePresets = async () => {
+    try {
+      const data = await api.get("/api/admin/attributes?limit=100&active=true");
+      const list = (data.data || []).map((a) => ({
+        name: a.name,
+        placeholder: a.placeholder || "",
+        hint: a.hint || "",
+      }));
+      if (list.length > 0) setAttrPresets(list);
+    } catch {
+      // Keep fallback presets if attribute API is unavailable
+    }
+  };
+
   useEffect(() => {
     fetchCategories();
   }, [search]);
+
+  useEffect(() => {
+    fetchAttributePresets();
+  }, []);
 
   // Get only parent categories (no parent_id) for the parent dropdown
   const parentCategories = categories.filter((c) => !c.parent_id);
@@ -145,7 +179,7 @@ export default function Categories() {
           </h1>
           <p className="text-slate-400 text-xs mt-1">
             Manage categories & subcategories (parent → child). Connected to
-            PostgreSQL.
+            MySQL.
           </p>
         </div>
         <button
@@ -286,25 +320,12 @@ export default function Categories() {
                 </button>
               </div>
 
-              {/* Quick Preset Buttons */}
+              {/* Quick Preset Buttons — from Attribute Management catalog */}
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mr-1">
-                  Quick Presets:
+                  From Attributes:
                 </span>
-                {[
-                  { name: "Material", placeholder: "e.g. Non-toxic BPA-free Plastic", hint: "Core material" },
-                  { name: "Recommended Age", placeholder: "e.g. 3 to 8 Years", hint: "Age appropriateness" },
-                  { name: "Product Dimensions", placeholder: "e.g. 25 x 12 x 10 cm", hint: "L x W x H" },
-                  { name: "Item Weight", placeholder: "e.g. 450 grams", hint: "Weight" },
-                  { name: "Safety Certifications", placeholder: "e.g. BIS / EN71 Certified", hint: "Testing standard" },
-                  { name: "Country of Origin", placeholder: "e.g. India", hint: "Manufacturing country" },
-                  { name: "Pieces Count", placeholder: "e.g. 500 pcs", hint: "Total count of pieces" },
-                  { name: "Scale", placeholder: "e.g. 1:18 Scale", hint: "Scale ratio" },
-                  { name: "Battery Specs", placeholder: "e.g. 7.4V Rechargeable Li-ion", hint: "Battery requirements" },
-                  { name: "Assembly Required", placeholder: "e.g. Yes", hint: "Assembly" },
-                  { name: "Theme / Series", placeholder: "e.g. Technic / City / Hero", hint: "Series line" },
-                  { name: "Warranty", placeholder: "e.g. 6 Months Manufacturer Warranty", hint: "Warranty duration" },
-                ].map((preset) => (
+                {attrPresets.map((preset) => (
                   <button
                     key={preset.name}
                     type="button"

@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import { HTTP_RES, OTP_EXPIRY_TIME, OTP_INVALID_TIME, OTP_TYPES } from "../utils/CONSTANTS.js";
 import { sendOTPMail } from "../utils/nodemailer.js";
 import { generateOtp } from "../utils/otp.js";
+import { uniqueReferralId } from "../utils/generateBusinessId.js";
 
 export const registerService = async (email, data) => {
     const existing = await prisma.user.findUnique({ where: { email } });
@@ -28,12 +29,15 @@ export const registerService = async (email, data) => {
     const { refferal_code, password, confirm_password, ...rest } = data;
     const hashedPassword = password ? await bcrypt.hash(password, 10) : null;
 
+    const referral_id = await uniqueReferralId(prisma);
+
     await prisma.user.create({
         data: {
             ...rest,
             email:       email,
             password:    hashedPassword,
             referred_by: referredBy,
+            referral_id,
             is_verified: false,
             role:        "USER",
         },

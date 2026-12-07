@@ -5,8 +5,10 @@ import { scheduleOrderConfirmationEmail } from "../../utils/orderEmail.js";
 import { createRazorpayOrderForShopOrder } from "./orderPayment.service.js";
 import { validateCouponForUser } from "./couponValidate.service.js";
 import { getRazorpay } from "../../config/razorpay.js";
-import { calculateDeliveryFee } from "../../utils/shipping.js";
 import { getPincodeServiceability } from "../shipping/pincode.service.js";
+import { quoteDeliveryFee } from "../shipping/fee.service.js";
+import { withPincodeExtraFee } from "../../utils/shipping.js";
+import { uniqueOrderNumber } from "../../utils/generateBusinessId.js";
 
 export const createOrderService = async (currentUserEmail, orderData) => {
     // 1. Resolve User
@@ -66,6 +68,7 @@ export const createOrderService = async (currentUserEmail, orderData) => {
     // 3. Process Order Items & Calculate Totals
     const itemDetails = [];
     let subtotal = 0;
+    const weightItems = [];
 
     for (const item of orderData.order_items) {
         const pId = item.product_id || item.id || item.variant_id;
@@ -106,6 +109,11 @@ export const createOrderService = async (currentUserEmail, orderData) => {
         const firstImg = rawImages[0];
         const imageUrl = typeof firstImg === "string" ? firstImg : firstImg?.url || "";
 
+        weightItems.push({
+            quantity: qty,
+            weight_kg: Number(product.weight_kg) || 0.5,
+        });
+
         itemDetails.push({
             productId:    product.id,
             variantId:    variant?.id || null,
@@ -129,7 +137,11 @@ export const createOrderService = async (currentUserEmail, orderData) => {
         couponRecord = validated.coupon;
     }
 
-    const deliveryFee = calculateDeliveryFee(subtotal, pinService.extra_delivery_fee);
+    const feeQuote = await quoteDeliveryFee({ subtotal, items: weightItems });
+    const deliveryFee = withPincodeExtraFee(
+      feeQuote.delivery_fee,
+      pinService.extra_delivery_fee
+    );
     const finalTotal = Math.max(0, subtotal - discountAmount + deliveryFee);
 
     // Normalize payment method to enum (COD, RAZORPAY, WALLET)
@@ -184,9 +196,12 @@ export const createOrderService = async (currentUserEmail, orderData) => {
             }
         }
 
+        const order_number = await uniqueOrderNumber(tx);
+
         // Create Order
         const createdOrder = await tx.order.create({
             data: {
+                order_number,
                 user_id:             user.id,
                 shipping_address_id: addressId,
                 coupon_id:           couponRecord?.id || null,

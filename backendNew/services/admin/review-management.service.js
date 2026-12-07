@@ -11,10 +11,10 @@ export async function getAllReviewsService({ page = 1, limit = 10, is_approved, 
     ...(is_approved !== undefined && { is_approved }),
     ...(search && {
       OR: [
-        { comment: { contains: search, mode: "insensitive" } },
-        { user: { email: { contains: search, mode: "insensitive" } } },
-        { user: { first_name: { contains: search, mode: "insensitive" } } },
-        { product: { name: { contains: search, mode: "insensitive" } } },
+        { comment: { contains: search } },
+        { user: { email: { contains: search } } },
+        { user: { first_name: { contains: search } } },
+        { product: { name: { contains: search } } },
       ],
     }),
   };

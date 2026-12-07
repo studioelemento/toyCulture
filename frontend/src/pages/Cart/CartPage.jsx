@@ -19,10 +19,21 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { requireLoginForPurchase } from '../../lib/requireLoginAction';
 import { mapApiProductCard } from '../../lib/storefrontProducts';
+import { shippingFeeTooltip } from '../../lib/shipping';
 
 const CartPage = () => {
   const navigate = useNavigate();
-  const { cart, removeFromCart, updateQuantity, subtotal, shippingFee, grandTotal, showToast } = useCart();
+  const {
+    cart,
+    removeFromCart,
+    updateQuantity,
+    subtotal,
+    shippingFee,
+    grandTotal,
+    showToast,
+    freeShippingThreshold,
+    shippingMeta,
+  } = useCart();
   const { isLoggedIn, isBootstrapping, openAuthDrawer } = useAuth();
 
   const handleProceedCheckout = (e) => {
@@ -266,7 +277,7 @@ const CartPage = () => {
                 <div className="flex justify-between text-gray-600 items-center">
                   <span className="flex items-center gap-1.5 font-medium">
                     Shipping 
-                    <span className="w-3.5 h-3.5 border border-gray-300 rounded-full text-[9px] flex items-center justify-center text-gray-400 cursor-help" title="Free delivery on orders over ₹2,000">i</span>
+                    <span className="w-3.5 h-3.5 border border-gray-300 rounded-full text-[9px] flex items-center justify-center text-gray-400 cursor-help" title={shippingFeeTooltip(shippingMeta)}>i</span>
                   </span>
                   <span className={`text-sm font-bold ${shippingFee === 0 ? 'text-emerald-600' : 'text-gray-900'}`}>
                     {shippingFee === 0 ? 'FREE' : `₹${shippingFee}`}

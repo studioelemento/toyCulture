@@ -15,6 +15,7 @@ import Reviews from "./pages/Reviews";
 import Customers from "./pages/Customers";
 import Coupons from "./pages/Coupons";
 import Shipping from "./pages/Shipping";
+import Attributes from "./pages/Attributes";
 
 export default function App() {
   return (
@@ -36,6 +37,7 @@ export default function App() {
               <Route path="catalog" element={<Catalog />} />
               <Route path="brands" element={<Brands />} />
               <Route path="categories" element={<Categories />} />
+              <Route path="attributes" element={<Attributes />} />
               <Route path="reviews" element={<Reviews />} />
             </Route>
           </Route>

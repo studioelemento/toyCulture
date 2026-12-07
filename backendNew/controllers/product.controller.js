@@ -71,6 +71,7 @@ const formatProductForStorefront = (p) => {
         reviews:        p.reviews?.length || 0,
         stock:          p.stockQTY,
         inStock:        (p.stockQTY ?? 0) > 0,
+        weight_kg:      Number(p.weight_kg) || 0.5,
         badge:          discountText ? "discount" : "new",
         discount:       discountText,
     };
@@ -95,15 +96,15 @@ export const getAllProducts = async (req, res, next) => {
         const where = { is_active: true };
 
         if (category) {
-            where.category = { name: { equals: category, mode: "insensitive" } };
+            where.category = { name: { equals: category } };
         }
         if (brand) {
-            where.brand = { name: { equals: brand, mode: "insensitive" } };
+            where.brand = { name: { equals: brand } };
         }
         if (search) {
             where.OR = [
-                { name:        { contains: search, mode: "insensitive" } },
-                { description: { contains: search, mode: "insensitive" } },
+                { name:        { contains: search } },
+                { description: { contains: search } },
             ];
         }
 
@@ -227,6 +228,7 @@ export const createProduct = async (req, res, next) => {
             categoryId,
             ageGroup,
             stockQTY,
+            weight_kg,
             metaTitle,
             metaDescription,
             metaKeywords,
@@ -268,7 +270,7 @@ export const createProduct = async (req, res, next) => {
                 ? {
                     connectOrCreate: {
                         where: { name: String(category).trim() },
-                        create: { name: String(category).trim() },
+                        create: { name: String(category).trim(), attributes: [] },
                     },
                 }
                 : undefined);
@@ -286,10 +288,17 @@ export const createProduct = async (req, res, next) => {
                 offerPrice: offerPrice !== undefined && offerPrice !== null && offerPrice !== "" ? parseFloat(offerPrice) : null,
                 ageGroup: ageGroup || null,
                 stockQTY: stockQTY ? parseInt(stockQTY, 10) : 0,
+                weight_kg:
+                    weight_kg !== undefined && weight_kg !== null && weight_kg !== ""
+                        ? Math.max(0.01, parseFloat(weight_kg) || 0.5)
+                        : 0.5,
                 metaTitle: metaTitle || null,
                 metaDescription: metaDescription || null,
-                metaKeywords: toArray(metaKeywords).map((k) => String(k).trim()).filter(Boolean),
-                images: rawImages,
+                metaKeywords:
+                    toArray(metaKeywords).map((k) => String(k).trim()).filter(Boolean).length > 0
+                        ? toArray(metaKeywords).map((k) => String(k).trim()).filter(Boolean)
+                        : [],
+                images: Array.isArray(rawImages) && rawImages.length > 0 ? rawImages : [],
                 brand: brandRelation,
                 category: categoryRelation,
                 attributes: Array.isArray(attributes) && attributes.length > 0
@@ -345,6 +354,7 @@ export const updateProduct = async (req, res, next) => {
             categoryId,
             ageGroup,
             stockQTY,
+            weight_kg,
             metaTitle,
             metaDescription,
             metaKeywords,
@@ -368,6 +378,9 @@ export const updateProduct = async (req, res, next) => {
         if (offerPrice !== undefined) updateData.offerPrice = offerPrice !== "" && offerPrice !== null ? parseFloat(offerPrice) : null;
         if (ageGroup !== undefined) updateData.ageGroup = ageGroup || null;
         if (stockQTY !== undefined) updateData.stockQTY = parseInt(stockQTY, 10) || 0;
+        if (weight_kg !== undefined) {
+            updateData.weight_kg = Math.max(0.01, parseFloat(weight_kg) || 0.5);
+        }
         if (metaTitle !== undefined) updateData.metaTitle = metaTitle || null;
         if (metaDescription !== undefined) updateData.metaDescription = metaDescription || null;
         if (is_active !== undefined) updateData.is_active = Boolean(is_active);

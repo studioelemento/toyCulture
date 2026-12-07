@@ -111,7 +111,7 @@ export default function Brands() {
             <span>Brand Management</span>
           </h1>
           <p className="text-slate-400 text-xs mt-1">
-            Manage toy brands with SEO metadata. Connected to PostgreSQL.
+            Manage toy brands with SEO metadata. Connected to MySQL.
           </p>
         </div>
         <button

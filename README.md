@@ -28,7 +28,7 @@ flowchart LR
   subgraph api [Node API]
     BE["backendNew/ :5000"]
   end
-  DB[(PostgreSQL)]
+  DB[(MySQL)]
 
   Shop --> FP
   Admin --> AP
@@ -63,7 +63,7 @@ toyCulture/
 
 | Path | Purpose |
 |------|---------|
-| `app.js` | Starts Express server, mounts routes, connects PostgreSQL |
+| `app.js` | Starts Express server, mounts routes, connects MySQL |
 | `.env` | Secrets and config (copy from `.env.example`) |
 | `prisma/schema.prisma` | Database models (User, Product, Order, Coupon, …) |
 | `prisma/seed.js` | Demo admin, customer, products (`npm run seed`) |
@@ -156,7 +156,7 @@ Full route list lives in `backendNew/app.js`.
 | Tool | Check it works |
 |------|----------------|
 | [Node.js](https://nodejs.org/) **18+** (LTS) | `node -v` and `npm -v` in a terminal |
-| [PostgreSQL](https://www.postgresql.org/download/) **14+** | Service running (Windows: Services → `postgresql`) |
+| [MySQL](https://dev.mysql.com/downloads/) **8+** and [MySQL Workbench](https://dev.mysql.com/downloads/workbench/) | MySQL80 service **Running** (Windows: Services) |
 | Git (optional) | `git --version` |
 
 You do **not** need Razorpay, Gmail, or Google login to browse the shop and admin. Those are optional later.
@@ -178,17 +178,15 @@ If you already have the folder, `cd` into your project root (the folder that con
 
 ### Step 1 — Create the database
 
-PostgreSQL must be running. Create an empty database named `toyculture`.
-
-**Option A — pgAdmin:** connect to your server → Databases → Create → name `toyculture`.
-
-**Option B — `psql`:**
+MySQL Server must be running. In **MySQL Workbench**, connect as your local user (often `root`), open a SQL tab, and run:
 
 ```sql
-CREATE DATABASE toyculture;
+CREATE DATABASE toyculture
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
 ```
 
-Remember the **postgres user password** you chose at install — you need it in the next step.
+Remember the **MySQL user and password** you use in Workbench — you need them in the next step.
 
 ---
 
@@ -205,12 +203,12 @@ copy .env.example .env
 Edit `backendNew/.env`. For a **first successful run**, set at least these three:
 
 ```env
-DATABASE_URL="postgresql://postgres:YOUR_POSTGRES_PASSWORD@localhost:5432/toyculture"
+DATABASE_URL="mysql://root:YOUR_MYSQL_PASSWORD@localhost:3306/toyculture"
 PORT=5000
 JWT_SECRET=change_this_to_any_long_random_string
 ```
 
-- Replace `YOUR_POSTGRES_PASSWORD` with your real PostgreSQL password.
+- Replace `YOUR_MYSQL_PASSWORD` with your real MySQL password (URL-encode special characters if needed).
 - **`PORT` must be `5000`** unless you also change `frontend/vite.config.js` and `admin/vite.config.js`.
 - Leave Razorpay and `EMAIL`/`PASS` blank for now if you only want local testing (COD checkout still works).
 
@@ -224,7 +222,7 @@ npm run prisma:push
 If Prisma warns about data loss, run:
 
 ```powershell
-npx prisma db push --accept-data-loss
+npm run prisma:push -- --accept-data-loss
 ```
 
 Seed users and demo products:
@@ -241,10 +239,10 @@ npm run dev
 
 **You should see:**
 
-- `PostgreSQL connected via Prisma`
+- `MySQL connected via Prisma`
 - `Server listening on port 5000`
 
-**Quick test:** open http://localhost:5000/health — you should see JSON with `"status":"ok"`.
+**Quick test:** open http://localhost:5000/health — you should see JSON with `"status":"ok"` and `"db":"mysql"`.
 
 Leave this terminal open.
 
@@ -308,6 +306,8 @@ Use these **only after** Step 2 seed has finished and the API is running.
 
 Demo coupon code (if you test checkout): **`TOY10`**.
 
+**Login → order → admin dispatch:** see [docs/ORDER_OPERATIONS.md](docs/ORDER_OPERATIONS.md). Quick API smoke test: `cd backendNew` → `npm run test:e2e-order` (API must be running).
+
 ---
 
 ## Daily workflow (after setup)
@@ -334,6 +334,7 @@ Keep terminal 1 running while you use the shop or admin.
 | Analytics | `VITE_GA_MEASUREMENT_ID` in `frontend/.env` |
 | SEO site URL | `VITE_SITE_URL=http://localhost:5173` in `frontend/.env` |
 | Strict pincode list only | `SHIPPING_ENFORCE_WHITELIST=true` in `backendNew/.env` (default is pan-India) |
+| Live site CORS | `CORS_ORIGINS=https://shop.example.com,https://admin.example.com` in `backendNew/.env`. Dev allows any `localhost` / `127.0.0.1` port (5175, 5276, …). |
 
 Copy `frontend/.env.example` → `frontend/.env` when you add these.
 
@@ -344,7 +345,7 @@ Copy `frontend/.env.example` → `frontend/.env` when you add these.
 | Problem | What to do |
 |---------|------------|
 | **`ECONNREFUSED` / shop shows no products** | Start backend first; check http://localhost:5000/health |
-| **`PostgreSQL connection failed`** | Postgres running? `DATABASE_URL` password correct? Database `toyculture` exists? |
+| **`MySQL connection failed`** | MySQL80 running? `DATABASE_URL` user/password correct? Database `toyculture` exists (`utf8mb4`)? |
 | **Port 5000 already in use** | Close the other app or set `PORT` in `.env` and update both Vite `proxy.target` values to match |
 | **Admin login fails** | API running? Run `npm run seed` in `backendNew`; use exact email/password above |
 | **Prisma / `findMany` errors after pull** | Stop API → `npm run prisma:generate` → `npm run prisma:push` → `npm run dev` |
@@ -366,7 +367,7 @@ cd ..\admin
 npm run build
 ```
 
-Deploy the API and static builds; add your real domain to CORS in `backendNew/app.js`.
+Deploy the API and static builds; set `CORS_ORIGINS` in `backendNew/.env` to your live shop and admin URLs (comma-separated). Local Vite ports stay allowed by default.
 
 ---
 

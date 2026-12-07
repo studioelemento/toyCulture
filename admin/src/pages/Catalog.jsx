@@ -48,7 +48,7 @@ export default function Catalog() {
           <span>Catalog & Brand Management</span>
         </h1>
         <p className="text-slate-400 text-xs mt-1">
-          Review active categories, manufacturer brands, and product distributions in PostgreSQL
+          Review active categories, manufacturer brands, and product distributions in MySQL
         </p>
       </div>
 

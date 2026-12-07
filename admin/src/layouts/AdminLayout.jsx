@@ -23,6 +23,7 @@ import {
   Users,
   Ticket,
   Truck,
+  Sliders,
 } from "lucide-react";
 
 export default function AdminLayout() {
@@ -33,8 +34,8 @@ export default function AdminLayout() {
   const [dbStatus, setDbStatus] = useState("checking");
 
   useEffect(() => {
-    api.get("/api/v1/products")
-      .then(() => setDbStatus("connected"))
+    api.get("/health")
+      .then((data) => setDbStatus(data?.db === "mysql" ? "connected" : "error"))
       .catch(() => setDbStatus("error"));
   }, []);
 
@@ -50,6 +51,7 @@ export default function AdminLayout() {
     { label: "Shipping", path: "/shipping", icon: Truck },
     { label: "Products", path: "/products", icon: Package },
     { label: "Categories", path: "/categories", icon: FolderTree },
+    { label: "Attributes", path: "/attributes", icon: Sliders },
     { label: "Brands", path: "/brands", icon: Award },
     { label: "Customers", path: "/customers", icon: Users },
     { label: "Reviews", path: "/reviews", icon: Star },
@@ -118,7 +120,7 @@ export default function AdminLayout() {
 
         {/* Bottom Section: Database status & Store link */}
         <div className="p-4 border-t border-indigo-950/40 space-y-3">
-          {/* PostgreSQL status */}
+          {/* MySQL status */}
           <div className="bg-[#121A2F] border border-indigo-900/30 rounded-xl p-3 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <span
@@ -130,7 +132,7 @@ export default function AdminLayout() {
                     : "bg-rose-400"
                 }`}
               />
-              <span className="text-slate-300 font-medium">PostgreSQL</span>
+              <span className="text-slate-300 font-medium">MySQL</span>
             </div>
             <span
               className={`text-[10px] font-bold uppercase ${

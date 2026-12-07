@@ -2,7 +2,7 @@ import { prisma } from "../../config/prisma.js";
 
 export const addCategoryService = async (value) => {
     const existingCategory = await prisma.category.findFirst({
-        where: { name: { equals: value.name, mode: "insensitive" } },
+        where: { name: { equals: value.name } },
     });
     if (existingCategory) {
         const err = new Error("Category name already exists");
@@ -38,7 +38,7 @@ export const getAllCategoriesService = async (query) => {
 
     const where = {};
     if (search) {
-        where.name = { contains: search, mode: "insensitive" };
+        where.name = { contains: search };
     }
 
     const [data, total] = await Promise.all([
@@ -88,7 +88,7 @@ export const editCategoryService = async (id, data) => {
 
     const existingWithName = await prisma.category.findFirst({
         where: {
-            name: { equals: data.name, mode: "insensitive" },
+            name: { equals: data.name },
             NOT: { id },
         },
     });

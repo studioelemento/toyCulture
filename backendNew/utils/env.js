@@ -1,2 +1,5 @@
 import { configDotenv } from "dotenv";
-configDotenv()
+import { ensureDatabaseUrl } from "../config/databaseUrl.js";
+
+configDotenv();
+ensureDatabaseUrl();

@@ -1,5 +1,7 @@
+import "../utils/env.js";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
+import { generateReferralId } from "../utils/generateBusinessId.js";
 
 const prisma = new PrismaClient();
 
@@ -19,6 +21,7 @@ async function main() {
             role:        "ADMIN",
             active:      true,
             is_verified: true,
+            referral_id: generateReferralId(),
         },
     });
     console.log(`✅ Admin user seeded: ${admin.email}`);
@@ -37,6 +40,7 @@ async function main() {
             phone:       "+91 9876543210",
             active:      true,
             is_verified: true,
+            referral_id: generateReferralId(),
         },
     });
 
@@ -62,6 +66,40 @@ async function main() {
         brandsMap[name] = brand.id;
     }
     console.log(`✅ Seeded ${brandNames.length} brands`);
+
+    // 3b. Seed Attribute Definitions (reusable product specs)
+    const attributeDefs = [
+        { name: "Material", placeholder: "e.g. Non-toxic BPA-free Plastic", hint: "Core material" },
+        { name: "Recommended Age", placeholder: "e.g. 3 to 8 Years", hint: "Age appropriateness" },
+        { name: "Product Dimensions", placeholder: "e.g. 25 x 12 x 10 cm", hint: "L x W x H" },
+        { name: "Item Weight", placeholder: "e.g. 450 grams", hint: "Weight" },
+        { name: "Safety Certifications", placeholder: "e.g. BIS / EN71 Certified", hint: "Testing standard" },
+        { name: "Country of Origin", placeholder: "e.g. India", hint: "Manufacturing country" },
+        { name: "Pieces Count", placeholder: "e.g. 500 pcs", hint: "Total count of pieces" },
+        { name: "Scale", placeholder: "e.g. 1:18 Scale", hint: "Scale ratio" },
+        { name: "Battery Specs", placeholder: "e.g. 7.4V Rechargeable Li-ion", hint: "Battery requirements" },
+        { name: "Assembly Required", placeholder: "e.g. Yes", hint: "Assembly" },
+        { name: "Theme / Series", placeholder: "e.g. Technic / City / Hero", hint: "Series line" },
+        { name: "Warranty", placeholder: "e.g. 6 Months Manufacturer Warranty", hint: "Warranty duration" },
+    ];
+    for (const def of attributeDefs) {
+        await prisma.attributeDefinition.upsert({
+            where:  { name: def.name },
+            update: {
+                placeholder: def.placeholder,
+                hint:        def.hint,
+                is_active:   true,
+                deletedAt:   null,
+            },
+            create: {
+                name:        def.name,
+                placeholder: def.placeholder,
+                hint:        def.hint,
+                is_active:   true,
+            },
+        });
+    }
+    console.log(`✅ Seeded ${attributeDefs.length} attribute definitions`);
 
     // 4. Seed Categories with dynamic spec templates
     const categoriesData = [
@@ -238,8 +276,9 @@ async function main() {
             await prisma.product.create({
                 data: {
                     ...prodData,
-                    brand_id:    brandId,
-                    category_id: categoryId,
+                    metaKeywords: [],
+                    brand_id:       brandId,
+                    category_id:    categoryId,
                     attributes: {
                         create: attributes,
                     },
@@ -294,6 +333,25 @@ async function main() {
         });
     }
     console.log(`✅ Seeded ${pincodes.length} serviceable pincodes`);
+
+    await prisma.shippingSettings.upsert({
+        where: { id: "default" },
+        update: {},
+        create: {
+            id: "default",
+            active_method: "FLAT_RATE",
+            flat_fee: 99,
+            free_shipping_threshold: 2000,
+            weight_tiers: [
+                { max_kg: 0.5, fee: 49 },
+                { max_kg: 1, fee: 79 },
+                { max_kg: 2, fee: 99 },
+                { max_kg: 999, fee: 149 },
+            ],
+            is_active: true,
+        },
+    });
+    console.log("✅ Seeded shipping settings (Flat Rate default)");
 
     console.log("✨ Seeding completed successfully!");
 }

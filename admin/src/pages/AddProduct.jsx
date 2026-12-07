@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   Package,
@@ -16,12 +16,10 @@ import {
   Award,
   FolderTree,
   RefreshCw,
-  Plus,
   Edit3,
   Trash2,
   Layers,
   Sliders,
-  ChevronRight,
 } from "lucide-react";
 import { api } from "../lib/apiClient";
 
@@ -41,6 +39,7 @@ const emptyProduct = {
   offerPrice: "",
   ageGroup: "3-5 years",
   stockQTY: "25",
+  weight_kg: "0.5",
   metaTitle: "",
   metaDescription: "",
   metaKeywords: "",
@@ -77,336 +76,7 @@ const sampleImagePresets = [
   },
 ];
 
-// ─────────────────────────────────────────────────────────────
-// Category & Subcategory Specific Specification Templates
-// ─────────────────────────────────────────────────────────────
-const CATEGORY_SPECS_CATALOG = [
-  // 1. Construction Toys
-  {
-    id: "construction-toys",
-    title: "Construction Toys",
-    keywords: ["construction", "construction toys", "builder set"],
-    attributes: [
-      { name: "Material", placeholder: "e.g. Non-toxic High-Grade ABS Plastic", hint: "Core composition" },
-      { name: "Number of Pieces", placeholder: "e.g. 450+ Pieces", hint: "Total pieces count" },
-      { name: "Assembly Required", placeholder: "e.g. Yes - Step-by-Step Guide", hint: "Assembly requirement" },
-      { name: "Difficulty Level", placeholder: "e.g. Intermediate (Ages 6+)", hint: "Build challenge" },
-      { name: "Box Contents", placeholder: "e.g. Bricks, 2 Minifigures, Tools, Manual", hint: "Included parts" },
-    ],
-  },
-
-  // 2. Building Blocks & LEGO
-  {
-    id: "building-blocks",
-    title: "Building Blocks",
-    keywords: ["building blocks", "lego", "bricks", "block", "interlocking"],
-    attributes: [
-      { name: "Theme / Series", placeholder: "e.g. City / Architecture / Technic / Police", hint: "Model theme line" },
-      { name: "Pieces Count", placeholder: "e.g. 520 Pieces", hint: "Total bricks & parts" },
-      { name: "Compatible With", placeholder: "e.g. Major interlocking brick brands", hint: "Compatibility" },
-      { name: "Model Dimensions", placeholder: "e.g. 28 x 16 x 12 cm", hint: "Finished model size" },
-      { name: "Set Number", placeholder: "e.g. 42115", hint: "Official set or model code" },
-      { name: "Min Age", placeholder: "e.g. 6+ Years", hint: "Recommended age" },
-    ],
-  },
-
-  // 3. Metal-Construction Sets
-  {
-    id: "metal-construction",
-    title: "Metal-Construction Sets",
-    keywords: ["metal-construction", "metal construction", "meccano", "steel blocks", "metal kit"],
-    attributes: [
-      { name: "Metal Material", placeholder: "e.g. Stainless Steel & Zinc Alloy Plates", hint: "Metal type" },
-      { name: "Tools Included", placeholder: "e.g. Mini Screwdriver & Wrench Included", hint: "Tools in box" },
-      { name: "Models Buildable", placeholder: "e.g. 10-in-1 Multimodel Kit", hint: "Assembly possibilities" },
-      { name: "Fasteners Count", placeholder: "e.g. 150 Nuts & Bolts", hint: "Hardware" },
-    ],
-  },
-
-  // 4. Diecast Toys
-  {
-    id: "diecast-toys",
-    title: "Diecast Toys",
-    keywords: ["diecast", "diecast toys", "die-cast", "scale model", "metal model"],
-    attributes: [
-      { name: "Scale", placeholder: "e.g. 1:18 Scale / 1:24 Scale", hint: "Proportional scale" },
-      { name: "Material", placeholder: "e.g. Die-Cast Zinc Metal with ABS & Rubber", hint: "Body & parts composition" },
-      { name: "Vehicle Brand / Model", placeholder: "e.g. Lamborghini Aventador / Ferrari SF90", hint: "Automobile make" },
-      { name: "Official License", placeholder: "e.g. 100% Officially Licensed Authentic Replica", hint: "Licensing authenticity" },
-      { name: "Finish / Paint", placeholder: "e.g. Electrostatic Gloss Metallic Coat", hint: "Paint quality" },
-    ],
-  },
-
-  // 5. Diecast Cars
-  {
-    id: "diecast-cars",
-    title: "Diecast Cars",
-    keywords: ["diecast cars", "diecast car", "die cast car", "model car"],
-    attributes: [
-      { name: "Opening Parts", placeholder: "e.g. Both Doors, Hood & Trunk Openable", hint: "Movable openings" },
-      { name: "Steering & Suspension", placeholder: "e.g. Functional Steering & 4-Wheel Spring Suspension", hint: "Chassis features" },
-      { name: "Interior Detailing", placeholder: "e.g. High-Precision Detailed Cockpit & Engine Bay", hint: "Interior fidelity" },
-      { name: "Action / Wheels", placeholder: "e.g. Free-Rolling Authentic Rubber Tires", hint: "Wheel mechanism" },
-    ],
-  },
-
-  // 6. Diecast Bikes
-  {
-    id: "diecast-bikes",
-    title: "Diecast Bikes",
-    keywords: ["diecast bikes", "diecast bike", "diecast motorcycle", "diecast motorbike", "scale bike"],
-    attributes: [
-      { name: "Bike Type", placeholder: "e.g. Superbike / Motocross / Cruiser / MotoGP", hint: "Motorcycle classification" },
-      { name: "Movable Features", placeholder: "e.g. Working Kickstand, Steerable Handlebars, Rear Spring", hint: "Articulation" },
-      { name: "Display Base Included", placeholder: "e.g. Yes - Includes Branded Collector Plinth", hint: "Stand inclusion" },
-    ],
-  },
-
-  // 7. Diecast Tractors & Heavy Machinery
-  {
-    id: "diecast-tractors",
-    title: "Diecast Tractors",
-    keywords: ["diecast tractors", "diecast tractor", "diecast truck", "diecast excavator", "farm toy"],
-    attributes: [
-      { name: "Machine Type", placeholder: "e.g. Agricultural Tractor / Excavator / Dump Truck", hint: "Machinery type" },
-      { name: "Movable Attachments", placeholder: "e.g. Functional Front Loader Arm & Detachable Trailer", hint: "Working parts" },
-      { name: "Tire Specs", placeholder: "e.g. Deep-Tread Heavy Duty Rubber Wheels", hint: "Tire tread" },
-    ],
-  },
-
-  // 8. Remote Control Toys (RC)
-  {
-    id: "rc-toys",
-    title: "Remote Control Toys",
-    keywords: ["remote control", "rc", "rc toys", "radio control", "wireless toy"],
-    attributes: [
-      { name: "Control Frequency", placeholder: "e.g. 2.4GHz Anti-Interference Wireless", hint: "Transmitter frequency" },
-      { name: "Remote Range", placeholder: "e.g. 50 - 80 Meters", hint: "Operating distance" },
-      { name: "Vehicle Battery", placeholder: "e.g. 7.4V 1200mAh Rechargeable Li-ion (Included)", hint: "Rechargeable pack" },
-      { name: "Play Time", placeholder: "e.g. 25 - 30 Minutes per charge", hint: "Runtime" },
-      { name: "Charging Time", placeholder: "e.g. 90 - 120 Minutes (USB Fast Charger)", hint: "Charge duration" },
-      { name: "Remote Battery", placeholder: "e.g. 2x 1.5V AA Batteries (Not included)", hint: "Transmitter batteries" },
-    ],
-  },
-
-  // 9. RC Cars & Trucks
-  {
-    id: "rc-cars",
-    title: "RC Cars",
-    keywords: ["rc car", "rc cars", "rc truck", "monster truck", "drift car"],
-    attributes: [
-      { name: "Scale", placeholder: "e.g. 1:14 Scale All-Terrain", hint: "Model size scale" },
-      { name: "Top Speed", placeholder: "e.g. Up to 25 km/h", hint: "Maximum vehicle speed" },
-      { name: "Drive System", placeholder: "e.g. 4WD All-Wheel Drive with Differential", hint: "Drivetrain" },
-      { name: "Shock Absorbers", placeholder: "e.g. Independent Oil-Filled Metal Shocks", hint: "Suspension type" },
-    ],
-  },
-
-  // 10. Drones & Flying Toys
-  {
-    id: "drones",
-    title: "Drones & Quadcopters",
-    keywords: ["drone", "drones", "quadcopter", "helicopter", "flying toy", "fpv"],
-    attributes: [
-      { name: "Camera Quality", placeholder: "e.g. 1080P HD / 4K FPV Dual Camera (WiFi Live Stream)", hint: "Camera resolution" },
-      { name: "Flight Features", placeholder: "e.g. Altitude Hold, 360° Stunt Flip, Headless Mode, One-Key Return", hint: "Smart features" },
-      { name: "Flight Time", placeholder: "e.g. 15 - 20 Minutes per battery", hint: "Airtime" },
-      { name: "Gyroscope", placeholder: "e.g. 6-Axis Gyro for Ultra-Stable Hovering", hint: "Stabilization" },
-    ],
-  },
-
-  // 11. Board Games
-  {
-    id: "board-games",
-    title: "Board Games",
-    keywords: ["board games", "board game", "tabletop", "family game", "card game"],
-    attributes: [
-      { name: "Number of Players", placeholder: "e.g. 2 to 6 Players", hint: "Player capacity" },
-      { name: "Average Play Time", placeholder: "e.g. 45 - 60 Minutes", hint: "Match length" },
-      { name: "Game Genre", placeholder: "e.g. Strategy / Family / Party / Financial", hint: "Play style" },
-      { name: "Minimum Age", placeholder: "e.g. 8+ Years", hint: "Target age" },
-      { name: "Components Included", placeholder: "e.g. 1 Game Board, 150 Cards, 6 Tokens, 2 Dice, Rulebook", hint: "Box components" },
-      { name: "Language", placeholder: "e.g. English", hint: "Game language" },
-    ],
-  },
-
-  // 12. Puzzles
-  {
-    id: "puzzles",
-    title: "Puzzles",
-    keywords: ["puzzle", "puzzles", "jigsaw", "brain teaser", "3d puzzle"],
-    attributes: [
-      { name: "Pieces Count", placeholder: "e.g. 500 / 1000 Pieces", hint: "Jigsaw parts" },
-      { name: "Completed Dimensions", placeholder: "e.g. 70 x 50 cm (27.5 x 19.6 inches)", hint: "Finished size" },
-      { name: "Material", placeholder: "e.g. Premium 3-Layer Recycled Cardboard / Wood", hint: "Puzzle board quality" },
-      { name: "Difficulty Level", placeholder: "e.g. Intermediate to Advanced", hint: "Challenge level" },
-      { name: "Poster Included", placeholder: "e.g. Yes - 1:1 Full Color Reference Poster", hint: "Reference guide" },
-    ],
-  },
-
-  // 13. Action Figures & Collectibles
-  {
-    id: "action-figures",
-    title: "Action Figures",
-    keywords: ["action figure", "action figures", "figure", "figures", "superhero", "marvel", "dc", "anime", "transformers", "collectible"],
-    attributes: [
-      { name: "Character / Hero", placeholder: "e.g. Spider-Man / Iron Man / Batman / Optimus Prime", hint: "Character name" },
-      { name: "Franchise / Universe", placeholder: "e.g. Marvel Cinematic Universe / DC / Anime", hint: "Studio franchise" },
-      { name: "Figure Height", placeholder: "e.g. 7 Inches (18 cm)", hint: "Stature" },
-      { name: "Points of Articulation", placeholder: "e.g. 22+ Highly Poseable Movable Joints", hint: "Articulation" },
-      { name: "Material", placeholder: "e.g. Premium PVC & Die-Cast Elements", hint: "Figure materials" },
-      { name: "Accessories Included", placeholder: "e.g. 3 Pairs of Hands, Energy Blast, Blaster, Stand", hint: "Box props" },
-    ],
-  },
-
-  // 14. Art & Craft
-  {
-    id: "art-and-craft",
-    title: "Art & Craft",
-    keywords: ["art & craft", "art and craft", "craft", "painting", "drawing", "clay", "sketching", "beads"],
-    attributes: [
-      { name: "Craft Activity", placeholder: "e.g. Acrylic Painting / Clay Modeling / DIY Jewelry", hint: "Craft type" },
-      { name: "Materials Included", placeholder: "e.g. 12 Paints, 3 Brushes, 1 Palette, 2 Canvases", hint: "Contents" },
-      { name: "Non-Toxic & Safe", placeholder: "e.g. 100% Non-Toxic, Odorless & Washable", hint: "Child safety" },
-      { name: "Key Skills Developed", placeholder: "e.g. Creativity, Fine Motor Skills, Hand-Eye Coordination", hint: "Learning benefit" },
-      { name: "Reusable / Refillable", placeholder: "e.g. Yes - High durability tools", hint: "Reusability" },
-    ],
-  },
-
-  // 15. DIY Toys
-  {
-    id: "diy-toys",
-    title: "DIY Toys",
-    keywords: ["diy", "diy toys", "do it yourself", "maker kit", "experiment kit"],
-    attributes: [
-      { name: "DIY Project Type", placeholder: "e.g. Solar Robot / Hydraulic Arm / Electronic Alarm", hint: "Project type" },
-      { name: "Estimated Build Time", placeholder: "e.g. 60 - 90 Minutes", hint: "Assembly duration" },
-      { name: "Tools Required", placeholder: "e.g. No Extra Tools or Glue Needed - All Included", hint: "Tool requirements" },
-      { name: "Core Principle Learned", placeholder: "e.g. Solar Energy, Pneumatics, Mechanical Transmission", hint: "Educational concept" },
-      { name: "Instruction Guide", placeholder: "e.g. Step-by-Step Color Illustrated Manual", hint: "Manual type" },
-    ],
-  },
-
-  // 16. Educational & STEM Toys
-  {
-    id: "educational-toys",
-    title: "Educational Toys",
-    keywords: ["educational", "educational toys", "stem", "steam", "learning", "science kit", "math"],
-    attributes: [
-      { name: "Learning Discipline", placeholder: "e.g. STEM (Science, Technology, Engineering, Math)", hint: "Educational focus" },
-      { name: "Skills Developed", placeholder: "e.g. Problem Solving, Spatial Reasoning, Logical Thinking", hint: "Skill outcomes" },
-      { name: "Number of Activities", placeholder: "e.g. 40+ Hands-on Guided Experiments", hint: "Experiment count" },
-      { name: "Manual / Guide Included", placeholder: "e.g. 52-page Illustrated Learning Book Included", hint: "Guide book" },
-      { name: "Batteries Required", placeholder: "e.g. 2x AAA Batteries (Not included)", hint: "Power requirements" },
-    ],
-  },
-
-  // 17. Role-Play & Pretend Play
-  {
-    id: "role-play-toys",
-    title: "Role-Play Toys",
-    keywords: ["role-play", "role play", "pretend play", "kitchen set", "doctor set", "dress up", "costume", "playset"],
-    attributes: [
-      { name: "Theme / Playset", placeholder: "e.g. Master Chef Kitchen Set / Little Doctor Clinic", hint: "Play theme" },
-      { name: "Total Accessories", placeholder: "e.g. 36 Realistic Accessories Included", hint: "Piece count" },
-      { name: "Interactive Features", placeholder: "e.g. Realistic Sizzling Cooking Sounds & Stove Lights", hint: "Sound / light features" },
-      { name: "Material & Safety", placeholder: "e.g. Smooth-Edged BPA-Free ABS Plastic", hint: "Material safety" },
-      { name: "Portability / Storage", placeholder: "e.g. Compact Foldable Suitcase / Trolley Case", hint: "Storage type" },
-    ],
-  },
-
-  // 18. Tent Houses & Play Tents
-  {
-    id: "tent-houses",
-    title: "Tent Houses",
-    keywords: ["tent house", "tent houses", "tent", "play tent", "teepee", "playhouse"],
-    attributes: [
-      { name: "Tent Dimensions", placeholder: "e.g. 135 x 105 x 125 cm (L x W x H)", hint: "Assembled size" },
-      { name: "Fabric Material", placeholder: "e.g. Breathable 100% Cotton Canvas / Polyester", hint: "Fabric" },
-      { name: "Frame Material", placeholder: "e.g. Heavy-Duty Fiberglass & PVC Poles", hint: "Structure frame" },
-      { name: "Child Capacity", placeholder: "e.g. Accommodates 2 - 3 Kids comfortably", hint: "Capacity" },
-      { name: "Indoor / Outdoor", placeholder: "e.g. Both Indoor & Backyard Outdoor Safe", hint: "Usage" },
-    ],
-  },
-
-  // 19. Activity & Outdoor Toys
-  {
-    id: "activity-toys",
-    title: "Activity Toys",
-    keywords: ["activity", "activity toys", "outdoor", "sports", "ride on", "scooter", "blaster"],
-    attributes: [
-      { name: "Play Environment", placeholder: "e.g. Indoor Playroom & Outdoor Backyard", hint: "Usage area" },
-      { name: "Physical Skills", placeholder: "e.g. Hand-Eye Coordination, Gross Motor Skills, Balance", hint: "Skills" },
-      { name: "Max Weight Capacity", placeholder: "e.g. Up to 50 kg", hint: "Weight limit" },
-      { name: "Material & Durability", placeholder: "e.g. UV-Resistant Impact-Proof Polymer", hint: "Durability" },
-      { name: "Safety Standards", placeholder: "e.g. Anti-Slip Grips & EN71 / BIS Certified", hint: "Safety certification" },
-    ],
-  },
-
-  // 20. Dolls & Plush Toys
-  {
-    id: "dolls-and-plush",
-    title: "Dolls & Plush Toys",
-    keywords: ["doll", "dolls", "plush", "stuffed", "soft toy", "teddy", "barbie"],
-    attributes: [
-      { name: "Doll / Plush Height", placeholder: "e.g. 12 Inches (30 cm)", hint: "Height" },
-      { name: "Material", placeholder: "e.g. Ultra-Soft Hypoallergenic Plush / Soft Vinyl", hint: "Fabric / material" },
-      { name: "Filling Material", placeholder: "e.g. 100% Virgin PP Cotton", hint: "Stuffing" },
-      { name: "Washable", placeholder: "e.g. Machine Washable at 30°C / Surface Clean", hint: "Washing instructions" },
-      { name: "Accessories Included", placeholder: "e.g. Dress, Shoes, Handbag, Comb Included", hint: "Included items" },
-    ],
-  },
-
-  // 21. Baby & Toddler Toys
-  {
-    id: "baby-toddler",
-    title: "Baby & Toddler Toys",
-    keywords: ["baby", "infant", "toddler", "teether", "rattle", "sensory"],
-    attributes: [
-      { name: "Age Stage", placeholder: "e.g. 6 to 18 Months (Infant to Toddler)", hint: "Target development stage" },
-      { name: "Developmental Benefits", placeholder: "e.g. Sensory Exploration, Teething Relief, Auditory Development", hint: "Benefits" },
-      { name: "Safety Material", placeholder: "e.g. 100% Food-Grade Silicone & BPA-Free ABS", hint: "Safety rating" },
-      { name: "Sterilization / Cleaning", placeholder: "e.g. Boil-Safe / Dishwasher Safe / Damp Cloth Wipe", hint: "Sanitization" },
-    ],
-  },
-
-  // 22. Musical Toys
-  {
-    id: "musical-toys",
-    title: "Musical Toys",
-    keywords: ["musical", "music", "instrument", "keyboard", "piano", "drum", "guitar", "karaoke"],
-    attributes: [
-      { name: "Instrument Type", placeholder: "e.g. Electronic Keyboard / Drum Set / Xylophone", hint: "Instrument" },
-      { name: "Keys / Notes / Rhythms", placeholder: "e.g. 37 Piano Keys, 8 Tones, 8 Rhythms, 6 Demos", hint: "Audio features" },
-      { name: "Microphone Included", placeholder: "e.g. Yes - Real Singing Microphone with Holder", hint: "Mic accessory" },
-      { name: "Power Mode", placeholder: "e.g. Dual Power: USB Charging Cable or 4x AA Batteries", hint: "Power source" },
-    ],
-  },
-];
-
-const DEFAULT_GENERAL_SPECS = [
-  { name: "Material", placeholder: "e.g. Non-toxic BPA-free Plastic", hint: "Core material" },
-  { name: "Recommended Age", placeholder: "e.g. 3 to 8 Years", hint: "Age appropriateness" },
-  { name: "Product Dimensions", placeholder: "e.g. 25 x 12 x 10 cm", hint: "L x W x H" },
-  { name: "Item Weight", placeholder: "e.g. 450 grams", hint: "Weight" },
-  { name: "Safety Certifications", placeholder: "e.g. BIS / EN71 Certified", hint: "Testing standard" },
-  { name: "Country of Origin", placeholder: "e.g. India", hint: "Manufacturing country" },
-];
-
-const findCategoryTemplate = (categoryName) => {
-  if (!categoryName || typeof categoryName !== "string") return null;
-  const name = categoryName.toLowerCase().trim();
-
-  // Try matching entries, sorted by longest keyword match first for highest specificity
-  for (const entry of CATEGORY_SPECS_CATALOG) {
-    if (entry.keywords.some((kw) => name.includes(kw))) {
-      return entry;
-    }
-  }
-  return null;
-};
-
-const getResolvedCategoryAttributes = (parentCatOrName = "", subCatOrName = "") => {
+const getResolvedCategoryAttributes = (parentCatOrName = "", subCatOrName = "", catalogAttrs = []) => {
   const parentObj = typeof parentCatOrName === "object" && parentCatOrName !== null ? parentCatOrName : null;
   const parentName = parentObj ? (parentObj.name || "") : (typeof parentCatOrName === "string" ? parentCatOrName : "");
 
@@ -431,7 +101,6 @@ const getResolvedCategoryAttributes = (parentCatOrName = "", subCatOrName = "") 
         isTemplate: true,
       });
     } else {
-      // If already present, let subcategory refine placeholder / hint if more specific
       const existing = result.find((a) => a.name.toLowerCase().trim() === key);
       if (existing && attr.placeholder) {
         existing.placeholder = attr.placeholder;
@@ -443,86 +112,83 @@ const getResolvedCategoryAttributes = (parentCatOrName = "", subCatOrName = "") 
     }
   };
 
-  // 1. Resolve Parent Category Attributes (Check DB custom attributes first!)
+  // Only use attributes already saved on the category / subcategory in DB
   const parentCustomAttrs = Array.isArray(parentObj?.attributes) ? parentObj.attributes : [];
-  if (parentCustomAttrs.length > 0) {
-    parentCustomAttrs.forEach((a) => addAttr(a, parentName || "Category"));
-  } else {
-    // Fall back to built-in template catalog if no DB attributes configured
-    const pTemplate = findCategoryTemplate(parentName);
-    if (pTemplate) {
-      pTemplate.attributes.forEach((a) => addAttr(a, parentName || pTemplate.title));
-    }
-  }
+  parentCustomAttrs.forEach((a) => addAttr(a, parentName || "Category"));
 
-  // 2. Resolve Subcategory Attributes (Check DB custom attributes first!)
   if (subName && subName.toLowerCase().trim() !== parentName.toLowerCase().trim()) {
     const subCustomAttrs = Array.isArray(subObj?.attributes) ? subObj.attributes : [];
-    if (subCustomAttrs.length > 0) {
-      subCustomAttrs.forEach((a) => addAttr(a, subName));
-    } else {
-      const sTemplate = findCategoryTemplate(subName);
-      if (sTemplate) {
-        sTemplate.attributes.forEach((a) => addAttr(a, subName || sTemplate.title));
-      }
-    }
+    subCustomAttrs.forEach((a) => addAttr(a, subName));
   }
 
-  // 3. Fallback to default general toy attributes if neither matched any specs
-  if (result.length === 0) {
-    DEFAULT_GENERAL_SPECS.forEach((a) => addAttr(a, "General Toy"));
+  // If category has no attributes yet, fall back to Attribute Management catalog only
+  if (result.length === 0 && Array.isArray(catalogAttrs) && catalogAttrs.length > 0) {
+    catalogAttrs.forEach((a) => addAttr(a, "Attribute Catalog"));
   }
 
   return result;
 };
 
-const syncAttributesForCategory = (parentCatOrName = "", subCatOrName = "", currentList = []) => {
+const syncAttributesForCategory = (
+  parentCatOrName = "",
+  subCatOrName = "",
+  currentList = [],
+  catalogAttrs = []
+) => {
   let subArg = subCatOrName;
   let list = [];
+  let catalog = catalogAttrs;
 
-  if (Array.isArray(subCatOrName)) {
-    // Called as syncAttributesForCategory(cat, currentList)
+  if (Array.isArray(subCatOrName) && !Array.isArray(currentList)) {
+    // Called as syncAttributesForCategory(cat, currentList, catalog?)
     list = subCatOrName;
     subArg = "";
+    catalog = Array.isArray(currentList) ? currentList : [];
   } else {
-    // Called as syncAttributesForCategory(parentCat, subCat, currentList)
     list = Array.isArray(currentList) ? currentList : [];
   }
 
-  const templateAttrs = getResolvedCategoryAttributes(parentCatOrName, subArg);
+  const templateAttrs = getResolvedCategoryAttributes(parentCatOrName, subArg, catalog);
 
-  // Map existing values by attribute name (case-insensitive)
   const existingMap = new Map();
   list.forEach((item) => {
     if (item && item.name) {
-      existingMap.set(item.name.toLowerCase().trim(), item.value);
+      existingMap.set(item.name.toLowerCase().trim(), item);
     }
   });
 
-  // Build resolved list based on matching category and subcategory templates
+  const catalogByName = new Map();
+  (catalog || []).forEach((a) => {
+    if (a?.name) catalogByName.set(a.name.toLowerCase().trim(), a);
+  });
+
   const matchedList = templateAttrs.map((tmpl) => {
-    const val = existingMap.get(tmpl.name.toLowerCase().trim()) || "";
-    existingMap.delete(tmpl.name.toLowerCase().trim());
+    const key = tmpl.name.toLowerCase().trim();
+    const prev = existingMap.get(key);
+    existingMap.delete(key);
     return {
       ...tmpl,
-      value: val,
+      value: prev?.value || "",
     };
   });
 
-  // Any remaining custom attributes the user explicitly added
-  const customRemaining = list
-    .filter((item) => item && item.name && existingMap.has(item.name.toLowerCase().trim()))
-    .map((item) => ({
-      id: item.id || "attr-" + Math.random().toString(36).substring(2, 9),
-      name: item.name,
+  // Keep only previously filled attributes that still exist in the catalog
+  const remainingFromCatalog = [];
+  existingMap.forEach((item, key) => {
+    const def = catalogByName.get(key);
+    if (!def) return;
+    remainingFromCatalog.push({
+      id: item.id || def.id || "attr-" + Math.random().toString(36).substring(2, 9),
+      name: def.name,
       value: item.value || "",
-      placeholder: item.placeholder || "e.g. Specification value",
-      hint: item.hint || "Custom specification",
-      source: item.source || "Custom",
-      isTemplate: false,
-    }));
+      placeholder: def.placeholder || item.placeholder || "",
+      hint: def.hint || item.hint || "",
+      source: "Attribute Catalog",
+      isTemplate: true,
+    });
+  });
 
-  return [...matchedList, ...customRemaining];
+  return [...matchedList, ...remainingFromCatalog];
 };
 
 export default function AddProduct() {
@@ -536,52 +202,59 @@ export default function AddProduct() {
   const [loadingProduct, setLoadingProduct] = useState(false);
   const [activeSection, setActiveSection] = useState("basic");
 
-  // Dynamic Brands & Categories fetched from PostgreSQL
+  // Dynamic Brands, Categories & Attribute catalog from MySQL
   const [brandsList, setBrandsList] = useState([]);
   const [categoriesList, setCategoriesList] = useState([]);
+  const [attributeCatalog, setAttributeCatalog] = useState([]);
   const [loadingMeta, setLoadingMeta] = useState(true);
   const [customBrandMode, setCustomBrandMode] = useState(false);
 
   const fetchMetadata = async () => {
     setLoadingMeta(true);
     try {
-      const [brandData, catData] = await Promise.all([
+      const [brandData, catData, attrData] = await Promise.all([
         api.get("/api/admin/brands?limit=100"),
         api.get("/api/admin/categories?limit=100"),
+        api.get("/api/admin/attributes?limit=100&active=true"),
       ]);
 
       const bList = brandData.data || [];
       const cList = catData.data || [];
+      const aList = (attrData.data || []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        placeholder: a.placeholder || "",
+        hint: a.hint || "",
+      }));
       setBrandsList(bList);
       setCategoriesList(cList);
+      setAttributeCatalog(aList);
 
       // Pre-select first brand & category only if creating a new product
       if (!id) {
-        let firstCatName = "";
+        const selectedParent = cList.find((c) => !c.parent_id) || cList[0] || null;
         setProduct((prev) => {
           const next = { ...prev };
           if (!next.brand_id && bList.length > 0) {
             next.brand_id = bList[0].id;
             next.brand = bList[0].name;
           }
-          if (!next.parent_category_id && cList.length > 0) {
-            const firstParent = cList.find((c) => !c.parent_id) || cList[0];
-            next.parent_category_id = firstParent.id;
-            next.category_id = firstParent.id;
-            next.category = firstParent.name;
-            firstCatName = firstParent.name;
+          if (!next.parent_category_id && selectedParent) {
+            next.parent_category_id = selectedParent.id;
+            next.category_id = selectedParent.id;
+            next.category = selectedParent.name;
           }
           return next;
         });
 
-        if (firstParent) {
-          setAttributesList(syncAttributesForCategory(firstParent, null, []));
+        if (selectedParent) {
+          setAttributesList(syncAttributesForCategory(selectedParent, null, [], aList));
         } else {
           setAttributesList([]);
         }
       }
     } catch (err) {
-      console.error("Failed to load brands or categories:", err);
+      console.error("Failed to load brands, categories, or attributes:", err);
     } finally {
       setLoadingMeta(false);
     }
@@ -621,11 +294,24 @@ export default function AddProduct() {
           const imgStr = rawImages.join(", ");
 
           const currentAttrs = Array.isArray(p.attributes)
-            ? p.attributes.map((a) => ({ name: a.attributeName, value: a.attributeValue }))
+            ? p.attributes.map((a) => ({
+                name: a.attributeName,
+                value: a.attributeValue,
+                isTemplate: true,
+              }))
             : [];
-          const parentName = p.categoryObj?.parent?.name || (p.categoryObj?.parent_id ? "" : (p.parentCategory || p.category || ""));
-          const subName = p.categoryObj?.parent_id ? (p.categoryObj?.name || p.category || "") : "";
-          setAttributesList(syncAttributesForCategory(parentName || p.category, subName, currentAttrs));
+          const parentObj = p.categoryObj?.parent_id
+            ? p.categoryObj.parent || null
+            : p.categoryObj || null;
+          const subObj = p.categoryObj?.parent_id ? p.categoryObj : null;
+          setAttributesList(
+            syncAttributesForCategory(
+              parentObj || p.categoryObj || p.category || "",
+              subObj,
+              currentAttrs,
+              attributeCatalog
+            )
+          );
 
           const kwStr = Array.isArray(p.metaKeywords) ? p.metaKeywords.join(", ") : "";
 
@@ -645,6 +331,7 @@ export default function AddProduct() {
             offerPrice: p.offerPrice !== null && p.offerPrice !== undefined ? String(p.offerPrice) : "",
             ageGroup: p.ageGroup || "3-5 years",
             stockQTY: String(p.stockQTY ?? p.stock ?? 0),
+            weight_kg: String(p.weight_kg ?? 0.5),
             metaTitle: p.metaTitle || "",
             metaDescription: p.metaDescription || "",
             metaKeywords: kwStr,
@@ -686,7 +373,9 @@ export default function AddProduct() {
       category: parentName,
     }));
     // Dynamically update attributes for chosen parent category
-    setAttributesList((prev) => syncAttributesForCategory(parentCat || parentName, null, prev));
+    setAttributesList((prev) =>
+      syncAttributesForCategory(parentCat || parentName, null, prev, attributeCatalog)
+    );
   };
 
   const handleSubcategoryChange = (e) => {
@@ -717,8 +406,38 @@ export default function AddProduct() {
     }
     // Dynamically update attributes for BOTH parent category AND subcategory!
     const subCat = subId ? categoriesList.find((c) => c.id === subId) : null;
-    setAttributesList((prev) => syncAttributesForCategory(parentCat || parentName, subCat || subName, prev));
+    setAttributesList((prev) =>
+      syncAttributesForCategory(parentCat || parentName, subCat || subName, prev, attributeCatalog)
+    );
   };
+
+  const addExistingAttribute = (attrDef) => {
+    if (!attrDef?.name) return;
+    setAttributesList((prev) => {
+      if (prev.some((a) => a.name.toLowerCase().trim() === attrDef.name.toLowerCase().trim())) {
+        return prev;
+      }
+      return [
+        ...prev,
+        {
+          id: attrDef.id || "attr-" + Math.random().toString(36).substring(2, 9),
+          name: attrDef.name,
+          value: "",
+          placeholder: attrDef.placeholder || "",
+          hint: attrDef.hint || "",
+          source: "Attribute Catalog",
+          isTemplate: true,
+        },
+      ];
+    });
+  };
+
+  const availableAttributesToAdd = attributeCatalog.filter(
+    (def) =>
+      !attributesList.some(
+        (a) => a.name?.toLowerCase().trim() === def.name.toLowerCase().trim()
+      )
+  );
 
   const handleBrandSelectChange = (e) => {
     const bId = e.target.value;
@@ -766,6 +485,7 @@ export default function AddProduct() {
       sellingPrice: Number(product.sellingPrice) || Number(product.mrp) || 0,
       offerPrice: product.offerPrice ? Number(product.offerPrice) : null,
       stockQTY: Number(product.stockQTY) || 0,
+      weight_kg: Math.max(0.01, Number(product.weight_kg) || 0.5),
       metaKeywords:
         typeof product.metaKeywords === "string"
           ? product.metaKeywords
@@ -802,8 +522,8 @@ export default function AddProduct() {
       if (data.success) {
         setMsg({
           text: isEditMode
-            ? "Product updated successfully & saved to PostgreSQL!"
-            : "Product successfully created & saved to PostgreSQL!",
+            ? "Product updated successfully & saved to MySQL!"
+            : "Product successfully created & saved to MySQL!",
           type: "success",
           createdId: data.data?.id || id,
         });
@@ -888,8 +608,8 @@ export default function AddProduct() {
           </h1>
           <p className="text-slate-400 text-xs mt-1">
             {isEditMode
-              ? `Update details and inventory for "${product.name || "Product"}" in PostgreSQL.`
-              : "Choose brand, category & subcategory from PostgreSQL database."}
+              ? `Update details and inventory for "${product.name || "Product"}" in MySQL.`
+              : "Choose brand, category & subcategory from MySQL database."}
           </p>
         </div>
 
@@ -976,7 +696,7 @@ export default function AddProduct() {
           {loadingProduct ? (
             <div className="py-24 text-center space-y-3">
               <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto" />
-              <p className="text-slate-400 text-xs">Loading toy product details from PostgreSQL...</p>
+              <p className="text-slate-400 text-xs">Loading toy product details from MySQL...</p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
@@ -1186,7 +906,12 @@ export default function AddProduct() {
                           type="button"
                           onClick={() => {
                             setAttributesList(
-                              syncAttributesForCategory(selectedParentObj || product.category, selectedSubObj || null, [])
+                              syncAttributesForCategory(
+                                selectedParentObj || product.category,
+                                selectedSubObj || null,
+                                [],
+                                attributeCatalog
+                              )
                             );
                           }}
                           title="Reset to category standard attributes"
@@ -1195,52 +920,29 @@ export default function AddProduct() {
                           <RefreshCw className="w-3 h-3" />
                           <span>Reset Defaults</span>
                         </button>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setAttributesList((prev) => [
-                              ...prev,
-                              {
-                                id: "attr-" + Math.random().toString(36).substring(2, 9),
-                                name: "",
-                                value: "",
-                                placeholder: "e.g. Specification value",
-                                hint: "Custom specification",
-                                source: "Custom",
-                                isTemplate: false,
-                              },
-                            ]);
-                          }}
-                          className="text-[10px] font-bold text-indigo-300 hover:text-white bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/30 px-2.5 py-1.5 rounded-xl transition-all flex items-center gap-1.5"
-                        >
-                          <Plus className="w-3 h-3" />
-                          <span>+ Add Spec</span>
-                        </button>
                       </div>
                     </div>
 
-                    {/* Quick attribute category badges summary */}
+                    {/* Add only from existing Attribute Management catalog */}
                     <div className="flex flex-wrap items-center gap-1.5 py-1">
                       <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mr-1">
-                        Active Templates:
+                        Add existing:
                       </span>
-                      {selectedParentObj?.name && (
-                        <span className="text-[10px] font-bold bg-indigo-950/60 text-indigo-300 border border-indigo-800/40 px-2 py-0.5 rounded-md flex items-center gap-1">
-                          <FolderTree className="w-3 h-3" />
-                          <span>{selectedParentObj.name}</span>
-                        </span>
-                      )}
-                      {selectedSubObj?.name && (
-                        <span className="text-[10px] font-bold bg-amber-950/40 text-amber-300 border border-amber-800/40 px-2 py-0.5 rounded-md flex items-center gap-1">
-                          <ChevronRight className="w-3 h-3" />
-                          <span>{selectedSubObj.name}</span>
-                        </span>
-                      )}
-                      {!selectedParentObj?.name && !selectedSubObj?.name && (
+                      {availableAttributesToAdd.length === 0 ? (
                         <span className="text-[10px] font-medium text-slate-500 italic">
-                          Standard General Toy specifications
+                          All catalog attributes are already added
                         </span>
+                      ) : (
+                        availableAttributesToAdd.map((preset) => (
+                          <button
+                            key={preset.id || preset.name}
+                            type="button"
+                            onClick={() => addExistingAttribute(preset)}
+                            className="text-[10px] font-semibold text-slate-400 hover:text-indigo-200 bg-[#121A2F] hover:bg-indigo-950/60 border border-indigo-950 px-2 py-0.5 rounded-lg transition-colors"
+                          >
+                            + {preset.name}
+                          </button>
+                        ))
                       )}
                     </div>
 
@@ -1248,37 +950,20 @@ export default function AddProduct() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
                       {attributesList.map((attr, idx) => (
                         <div
-                          key={attr.id}
+                          key={attr.id || `${attr.name}-${idx}`}
                           className="bg-[#121A2F]/70 border border-indigo-950/80 hover:border-indigo-800/60 rounded-xl p-3 flex flex-col justify-between gap-2 transition-all group"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            {attr.isTemplate ? (
-                              <div className="flex items-center gap-1.5 truncate">
-                                <span className="text-xs font-bold text-white tracking-wide truncate">
-                                  {attr.name}
+                            <div className="flex items-center gap-1.5 truncate">
+                              <span className="text-xs font-bold text-white tracking-wide truncate">
+                                {attr.name}
+                              </span>
+                              {attr.source && (
+                                <span className="text-[9px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded shrink-0">
+                                  {attr.source}
                                 </span>
-                                {attr.source && (
-                                  <span className="text-[9px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-1.5 py-0.5 rounded shrink-0">
-                                    {attr.source}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <input
-                                type="text"
-                                placeholder="Specification Name..."
-                                value={attr.name}
-                                onChange={(e) => {
-                                  const val = e.target.value;
-                                  setAttributesList((prev) =>
-                                    prev.map((item, i) =>
-                                      i === idx ? { ...item, name: val } : item
-                                    )
-                                  );
-                                }}
-                                className="w-full bg-[#090D16] border border-indigo-950 rounded-lg px-2.5 py-1 text-xs text-white font-bold placeholder:text-slate-500 outline-none focus:border-indigo-500"
-                              />
-                            )}
+                              )}
+                            </div>
 
                             <button
                               type="button"
@@ -1319,20 +1004,27 @@ export default function AddProduct() {
                       {attributesList.length === 0 && (
                         <div className="col-span-1 md:col-span-2 p-6 text-center bg-[#090D16]/50 border border-indigo-950/60 rounded-xl">
                           <p className="text-slate-400 text-xs mb-2">
-                            No specifications currently assigned.
+                            No specifications assigned. Add from existing attributes above, or set them on the category first.
                           </p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setAttributesList(
-                                syncAttributesForCategory(selectedParentObj || product.category, selectedSubObj || null, [])
-                              );
-                            }}
-                            className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-1.5 rounded-lg hover:bg-indigo-500/20 transition-all inline-flex items-center gap-1.5"
-                          >
-                            <RefreshCw className="w-3 h-3" />
-                            <span>Load Template Specifications</span>
-                          </button>
+                          {availableAttributesToAdd.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setAttributesList(
+                                  syncAttributesForCategory(
+                                    selectedParentObj || product.category,
+                                    selectedSubObj || null,
+                                    [],
+                                    attributeCatalog
+                                  )
+                                );
+                              }}
+                              className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-3.5 py-1.5 rounded-lg hover:bg-indigo-500/20 transition-all inline-flex items-center gap-1.5"
+                            >
+                              <RefreshCw className="w-3 h-3" />
+                              <span>Load Category Attributes</span>
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -1416,7 +1108,7 @@ export default function AddProduct() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center pt-2">
                   <div>
                     <label className={labelClass}>Stock Quantity (Units)</label>
                     <input
@@ -1428,6 +1120,23 @@ export default function AddProduct() {
                       min="0"
                       className={inputClass}
                     />
+                  </div>
+
+                  <div>
+                    <label className={labelClass}>Weight (kg)</label>
+                    <input
+                      type="number"
+                      name="weight_kg"
+                      value={product.weight_kg}
+                      onChange={handleChange}
+                      placeholder="e.g. 0.5"
+                      min="0.01"
+                      step="any"
+                      className={inputClass}
+                    />
+                    <p className="text-[10px] text-slate-500 mt-1">
+                      Used for weight-based shipping
+                    </p>
                   </div>
 
                   <div className="space-y-2">
@@ -1575,7 +1284,14 @@ export default function AddProduct() {
                     <button
                       type="button"
                       onClick={() => {
-                        setAttributesList(syncAttributesForCategory(selectedParentObj || product.category, selectedSubObj || null, []));
+                        setAttributesList(
+                          syncAttributesForCategory(
+                            selectedParentObj || product.category,
+                            selectedSubObj || null,
+                            [],
+                            attributeCatalog
+                          )
+                        );
                       }}
                       title="Reset to category standard attributes"
                       className="text-[11px] font-bold text-slate-400 hover:text-white bg-[#0E1526] hover:bg-slate-800 border border-indigo-950 px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5"
@@ -1583,64 +1299,47 @@ export default function AddProduct() {
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>Reset Defaults</span>
                     </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAttributesList((prev) => [
-                          ...prev,
-                          {
-                            id: "attr-" + Math.random().toString(36).substring(2, 9),
-                            name: "",
-                            value: "",
-                            placeholder: "e.g. Special Feature",
-                            hint: "Custom specification",
-                            isTemplate: false,
-                          },
-                        ]);
-                      }}
-                      className="text-[11px] font-bold text-indigo-300 hover:text-white bg-indigo-600/20 hover:bg-indigo-600 border border-indigo-500/30 px-3 py-1.5 rounded-xl transition-all flex items-center gap-1.5"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>+ Add Custom Attribute</span>
-                    </button>
                   </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider mr-1">
+                    Add existing:
+                  </span>
+                  {availableAttributesToAdd.length === 0 ? (
+                    <span className="text-[10px] font-medium text-slate-500 italic">
+                      All catalog attributes are already added
+                    </span>
+                  ) : (
+                    availableAttributesToAdd.map((preset) => (
+                      <button
+                        key={preset.id || preset.name}
+                        type="button"
+                        onClick={() => addExistingAttribute(preset)}
+                        className="text-[10px] font-semibold text-slate-400 hover:text-indigo-200 bg-[#121A2F] hover:bg-indigo-950/60 border border-indigo-950 px-2 py-0.5 rounded-lg transition-colors"
+                      >
+                        + {preset.name}
+                      </button>
+                    ))
+                  )}
                 </div>
 
                 {/* Attributes Form Grid */}
                 <div className="space-y-3">
                   {attributesList.map((attr, idx) => (
                     <div
-                      key={attr.id}
+                      key={attr.id || `${attr.name}-${idx}`}
                       className="bg-[#090D16]/60 border border-indigo-950/70 hover:border-indigo-900/60 rounded-2xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center gap-3 transition-all"
                     >
-                      {/* Attribute Name Column */}
                       <div className="md:w-1/3 shrink-0">
-                        {attr.isTemplate ? (
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-white tracking-wide">
-                              {attr.name}
-                            </span>
-                            <span className="text-[10px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md font-medium">
-                              {attr.source || "Standard"}
-                            </span>
-                          </div>
-                        ) : (
-                          <input
-                            type="text"
-                            placeholder="Attribute Name (e.g. Weight)"
-                            value={attr.name}
-                            onChange={(e) => {
-                              const val = e.target.value;
-                              setAttributesList((prev) =>
-                                prev.map((item, i) =>
-                                  i === idx ? { ...item, name: val } : item
-                                )
-                              );
-                            }}
-                            className="w-full bg-[#121A2F] border border-indigo-950 rounded-xl px-3 py-2 text-xs text-white font-bold placeholder:text-slate-500 outline-none focus:border-indigo-500"
-                          />
-                        )}
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-white tracking-wide">
+                            {attr.name}
+                          </span>
+                          <span className="text-[10px] text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-md font-medium">
+                            {attr.source || "Catalog"}
+                          </span>
+                        </div>
                         {attr.hint && (
                           <p className="text-[10px] text-slate-500 mt-1 truncate">
                             {attr.hint}
@@ -1648,7 +1347,6 @@ export default function AddProduct() {
                         )}
                       </div>
 
-                      {/* Attribute Value Column */}
                       <div className="flex-1 flex items-center gap-2">
                         <input
                           type="text"
@@ -1682,18 +1380,27 @@ export default function AddProduct() {
                   {attributesList.length === 0 && (
                     <div className="p-8 text-center bg-[#121A2F]/40 border border-indigo-950/50 rounded-2xl">
                       <p className="text-slate-400 text-xs mb-3">
-                        No specifications added yet for this product.
+                        No specifications yet. Pick from existing attributes above.
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAttributesList(syncAttributesForCategory(selectedParentObj || product.category, selectedSubObj || null, []));
-                        }}
-                        className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-4 py-2 rounded-xl hover:bg-indigo-500/20 transition-all inline-flex items-center gap-2"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" />
-                        <span>Load Attributes for {product.category || "General Toys"}</span>
-                      </button>
+                      {availableAttributesToAdd.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAttributesList(
+                              syncAttributesForCategory(
+                                selectedParentObj || product.category,
+                                selectedSubObj || null,
+                                [],
+                                attributeCatalog
+                              )
+                            );
+                          }}
+                          className="text-xs font-bold text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-4 py-2 rounded-xl hover:bg-indigo-500/20 transition-all inline-flex items-center gap-2"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Load Attributes for {product.category || "Category"}</span>
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
@@ -1739,7 +1446,7 @@ export default function AddProduct() {
                 {loading ? (
                   <>
                     <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                    <span>Saving to PostgreSQL...</span>
+                    <span>Saving to MySQL...</span>
                   </>
                 ) : isEditMode ? (
                   <>

@@ -59,6 +59,8 @@ export function mapApiProductCard(p) {
     inStock: (p.stockQTY ?? p.stock ?? 0) > 0,
     badge: discount ? 'discount' : 'new',
     stock: p.stockQTY ?? p.stock ?? 0,
+    stockQTY: p.stockQTY ?? p.stock ?? 0,
+    weight_kg: Number(p.weight_kg) > 0 ? Number(p.weight_kg) : 0.5,
     onOffer: Boolean(p.onOffer),
   };
 }

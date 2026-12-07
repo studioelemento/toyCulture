@@ -13,6 +13,7 @@ import { registerService } from "../services/auth.service.js";
 import ErrorWithStatus from "../config/ErrorWithStatus.js";
 import { normalizeEmail, formatAuthUser } from "../utils/authHelpers.js";
 import { clearJwtCookie, setJwtCookie } from "../utils/authCookies.js";
+import { uniqueReferralId } from "../utils/generateBusinessId.js";
 
 // Handles user registration
 export const registerUser = async (req, res, next) => {
@@ -312,11 +313,13 @@ export const googleAuth = async (req, res, next) => {
 
         let user = await prisma.user.findUnique({ where: { email } });
         if (!user) {
+            const referral_id = await uniqueReferralId(prisma);
             user = await prisma.user.create({
                 data: {
                     first_name,
                     last_name,
                     email,
+                    referral_id,
                     avatar_url:      picture || null,
                     is_verified:     true,
                     is_google_login: true,

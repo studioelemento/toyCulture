@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -44,6 +44,11 @@ enum CouponType {
   FIXED
 }
 
+enum ShippingMethod {
+  FLAT_RATE
+  WEIGHT_BASED
+}
+
 enum TransactionType {
   CREDIT
   DEBIT
@@ -80,7 +85,7 @@ model User {
   avatar_url       String?
   is_verified      Boolean  @default(false)
   is_google_login  Boolean  @default(false)
-  referral_id      String   @unique @default(dbgenerated("'USR' || upper(substr(gen_random_uuid()::text, 1, 6))"))
+  referral_id      String   @unique
   referred_by      String?
   // relations
   addresses        Address[]
@@ -101,7 +106,7 @@ model Brand {
   id              String   @id @default(uuid())
   name            String   @unique
   seo_title       String?
-  seo_description String?
+  seo_description String?  @db.Text
   is_active       Boolean  @default(true)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -118,8 +123,8 @@ model Category {
   parent_id       String?
   parent          Category?  @relation("CategoryTree", fields: [parent_id], references: [id])
   children        Category[] @relation("CategoryTree")
-  seo_description String?
-  attributes      Json       @default("[]")
+  seo_description String?  @db.Text
+  attributes      Json
   is_active       Boolean    @default(true)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -134,8 +139,8 @@ model Product {
   id                String   @id @default(uuid())
   name              String
   title             String?
-  small_description String?
-  description       String
+  small_description String?    @db.Text
+  description       String     @db.Text
   discount          Float    @default(0)
   price             Float
   mrp               Float?
@@ -144,15 +149,16 @@ model Product {
   offerPrice        Float?
   ageGroup          String?
   stockQTY          Int      @default(0)
+  weight_kg         Float    @default(0.5)
   metaTitle         String?
-  metaDescription   String?
-  metaKeywords      String[]
+  metaDescription   String?    @db.Text
+  metaKeywords      Json
   is_active         Boolean  @default(true)
   brand_id          String?
   brand             Brand?   @relation(fields: [brand_id], references: [id])
   category_id       String?
   category          Category? @relation(fields: [category_id], references: [id])
-  images            Json     @default("[]")
+  images            Json
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
   deletedAt         DateTime?
@@ -190,7 +196,7 @@ model Attribute {
   id             String    @id @default(uuid())
   productId      String
   attributeName  String
-  attributeValue String
+  attributeValue String     @db.Text
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   deletedAt      DateTime?
@@ -198,12 +204,24 @@ model Attribute {
   product        Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
+// Reusable attribute templates for categories / product forms
+model AttributeDefinition {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  placeholder String?
+  hint        String?
+  is_active   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  deletedAt   DateTime?
+}
+
 model Review {
   id          String   @id @default(uuid())
   product_id  String
   user_id     String
   rating      Int
-  comment     String?
+  comment     String?    @db.Text
   is_approved Boolean  @default(false)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
@@ -225,8 +243,8 @@ model Address {
   first_name    String
   last_name     String
   phone         String
-  address       String
-  place         String
+  address       String     @db.Text
+  place         String     @db.Text
   pincode       String
   state         String
   address_type  String
@@ -297,7 +315,7 @@ model WishlistItem {
 model Order {
   couponUsages CouponUsage[]
   id                String   @id @default(uuid())
-  order_number      String   @unique @default(dbgenerated("'ORD-' || upper(substr(gen_random_uuid()::text, 1, 9))"))
+  order_number      String   @unique
   user_id           String
   coupon_id         String?
   total_amount      Float    @default(0)
@@ -311,7 +329,7 @@ model Order {
   discount_amount     Float?  @default(0)
   shipping_address_id String
   status            OrderStatus @default(PLACED)
-  status_history    Json        @default("[]")
+  status_history    Json
   tracking_number   String?
   carrier           String?
   cancelled_at      DateTime?
@@ -332,7 +350,7 @@ model OrderItem {
   product_id    String
   variant_id    String?
   product_name  String
-  product_image String?
+  product_image String?    @db.Text
   price         Float
   quantity      Int
   total         Float
@@ -350,7 +368,7 @@ model Coupon {
   orders       Order[]
   id            String   @id @default(uuid())
   code          String   @unique
-  description   String?
+  description   String?    @db.Text
   type          CouponType
   value         Float
   min_order_amount Float @default(0)
@@ -380,6 +398,18 @@ model ServiceablePincode {
   is_active          Boolean  @default(true)
   createdAt          DateTime @default(now())
   updatedAt          DateTime @updatedAt
+}
+
+// Singleton store shipping rule (Flat Rate or Weight-Based)
+model ShippingSettings {
+  id                       String         @id @default("default")
+  active_method            ShippingMethod @default(FLAT_RATE)
+  flat_fee                 Float          @default(99)
+  free_shipping_threshold  Float          @default(2000)
+  weight_tiers             Json
+  is_active                Boolean        @default(true)
+  createdAt                DateTime       @default(now())
+  updatedAt                DateTime       @updatedAt
 }
 
 model CouponUsage {
@@ -421,7 +451,7 @@ model Transaction {
   status              TransactionStatus @default(SUCCESS)
   razorpay_order_id   String?
   razorpay_payment_id String?
-  description         String?
+  description         String?           @db.Text
   createdAt           DateTime          @default(now())
 
   wallet              Wallet            @relation(fields: [wallet_id], references: [id])

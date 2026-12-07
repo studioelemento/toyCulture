@@ -29,10 +29,10 @@ function buildUserWhere(query) {
     const search = query.search?.trim() || "";
     if (search) {
         where.OR = [
-            { first_name: { contains: search, mode: "insensitive" } },
-            { last_name:  { contains: search, mode: "insensitive" } },
-            { email:      { contains: search, mode: "insensitive" } },
-            { phone:      { contains: search, mode: "insensitive" } },
+            { first_name: { contains: search } },
+            { last_name:  { contains: search } },
+            { email:      { contains: search } },
+            { phone:      { contains: search } },
         ];
     }
 

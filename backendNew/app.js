@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import { connectDB, disconnectDB } from "./config/db.js";
+import { corsOptions } from "./config/cors.js";
 import { logger } from "./utils/logger.js";
 import ErrorWithStatus from "./config/ErrorWithStatus.js";
 import { HTTP_RES } from "./utils/CONSTANTS.js";
@@ -32,6 +33,7 @@ import couponManagementRouter   from "./routes/admin/coupon-management.routes.js
 import salesReportRouter        from "./routes/admin/salesReport.routes.js";
 import reviewManagementRouter   from "./routes/admin/review-management.routes.js";
 import adminShippingRouter      from "./routes/admin/shipping.routes.js";
+import attributeManagementRouter from "./routes/admin/attribute-management.routes.js";
 
 // User / customer routes
 import homeRouter     from "./routes/home.routes.js";
@@ -51,19 +53,14 @@ const PORT = process.env.PORT || 5000;
 const app  = express();
 
 app.use(morgan("dev"));
-app.use(
-    cors({
-        origin:      ["http://localhost:5173", "http://localhost:5174"],
-        credentials: true,
-    })
-);
+app.use(cors(corsOptions()));
 app.use(cookieParser());
 app.use(express.json());
 app.use(urlencoded({ extended: true }));
 
 // ── Health check ─────────────────────────────────────────────────────────────
 app.get("/health", (_req, res) => {
-    res.json({ status: "ok", db: "postgresql", timestamp: new Date().toISOString() });
+    res.json({ status: "ok", db: "mysql", timestamp: new Date().toISOString() });
 });
 
 // ── Public API routes ────────────────────────────────────────────────────────
@@ -93,6 +90,7 @@ app.use("/api/admin/coupons",          couponManagementRouter);
 app.use("/api/admin/reports",          salesReportRouter);
 app.use("/api/admin/reviews",          reviewManagementRouter);
 app.use("/api/admin/shipping",         adminShippingRouter);
+app.use("/api/admin/attributes",       attributeManagementRouter);
 
 // ── 404 handler ───────────────────────────────────────────────────────────────
 app.use((req, _res, next) => {

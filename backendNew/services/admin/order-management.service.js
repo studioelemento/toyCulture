@@ -22,9 +22,9 @@ export const getAllOrdersService = async (query) => {
 
     if (search) {
         where.OR = [
-            { order_number: { contains: search, mode: "insensitive" } },
-            { user: { email: { contains: search, mode: "insensitive" } } },
-            { user: { first_name: { contains: search, mode: "insensitive" } } },
+            { order_number: { contains: search } },
+            { user: { email: { contains: search } } },
+            { user: { first_name: { contains: search } } },
         ];
     }
 

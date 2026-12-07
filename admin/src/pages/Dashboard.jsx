@@ -104,7 +104,7 @@ export default function Dashboard() {
               Inventory &amp; Catalog Overview
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-xl">
-              Manage your toy catalog, review live inventory levels, and push new arrivals directly to PostgreSQL.
+              Manage your toy catalog, review live inventory levels, and push new arrivals directly to MySQL.
             </p>
           </div>
 
@@ -170,7 +170,7 @@ export default function Dashboard() {
           <div className="p-5 border-b border-indigo-950/60 flex items-center justify-between">
             <div>
               <h2 className="text-lg font-bold text-white tracking-tight">Recent customers</h2>
-              <p className="text-xs text-slate-400 mt-0.5">Latest accounts stored in PostgreSQL</p>
+              <p className="text-xs text-slate-400 mt-0.5">Latest accounts stored in MySQL</p>
             </div>
             <Link to="/customers" className="flex items-center gap-1.5 text-xs font-bold text-indigo-400 hover:text-indigo-300">
               View all <ArrowRight className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ export default function Dashboard() {
         <div className="p-5 sm:p-6 border-b border-indigo-950/60 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-bold text-white tracking-tight">Recently Added Toys</h2>
-            <p className="text-xs text-slate-400 mt-0.5">Live records from PostgreSQL database</p>
+            <p className="text-xs text-slate-400 mt-0.5">Live records from MySQL database</p>
           </div>
           <Link
             to="/products"

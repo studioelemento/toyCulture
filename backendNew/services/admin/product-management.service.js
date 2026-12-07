@@ -22,8 +22,8 @@ export const getAllProductService = async (query) => {
 
     if (search) {
         where.OR = [
-            { name:        { contains: search, mode: "insensitive" } },
-            { description: { contains: search, mode: "insensitive" } },
+            { name:        { contains: search } },
+            { description: { contains: search } },
         ];
     }
 
@@ -100,7 +100,7 @@ export const createProductService = async (data, req) => {
 
     // Check for duplicate name
     const existing = await prisma.product.findFirst({
-        where: { name: { equals: productData.name, mode: "insensitive" }, deletedAt: null },
+        where: { name: { equals: productData.name }, deletedAt: null },
     });
     if (existing) {
         const err = new Error("A product with this name already exists");
@@ -112,7 +112,8 @@ export const createProductService = async (data, req) => {
         const prod = await tx.product.create({
             data: {
                 ...productData,
-                images,
+                metaKeywords: Array.isArray(productData.metaKeywords) ? productData.metaKeywords : [],
+                images: Array.isArray(images) && images.length > 0 ? images : [],
                 variants: {
                     create: variants.map((v) => ({
                         sku:   generateSKU(null, v.size, v.color),
@@ -174,7 +175,7 @@ export const editProductService = async (id, data, req) => {
     if (data.name) {
         const nameConflict = await prisma.product.findFirst({
             where: {
-                name:      { equals: data.name, mode: "insensitive" },
+                name:      { equals: data.name },
                 deletedAt: null,
                 NOT: { id },
             },

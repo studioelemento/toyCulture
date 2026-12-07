@@ -163,7 +163,7 @@ export default function Customers() {
             <span>Customers</span>
           </h1>
           <p className="text-slate-400 text-xs mt-1">
-            {loading ? "Loading…" : `${totalUsers} shop customers`} · Stored in PostgreSQL from store signup &amp; Google
+            {loading ? "Loading…" : `${totalUsers} shop customers`} · Stored in MySQL from store signup &amp; Google
           </p>
         </div>
         <button

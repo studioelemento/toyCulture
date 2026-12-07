@@ -1,6 +1,6 @@
 # ToyCulture API (`backendNew`)
 
-Express + Prisma + PostgreSQL. Serves both **frontend** (shop) and **admin**.
+Express + Prisma + **MySQL 8**. Serves both **frontend** (shop) and **admin**.
 
 **Complete setup (folders, API map, all 3 apps, passwords):** [../README.md](../README.md)
 
@@ -13,7 +13,7 @@ This folder is the **only backend**. `frontend/` and `admin/` are separate React
 ```powershell
 npm install
 copy .env.example .env
-# Set DATABASE_URL, PORT=5000, JWT_SECRET in .env
+# Set DATABASE_URL (mysql://...), PORT=5000, JWT_SECRET in .env
 
 npm run prisma:generate
 npm run prisma:push
@@ -21,7 +21,7 @@ npm run seed
 npm run dev
 ```
 
-Health check: http://localhost:5000/health
+Health check: http://localhost:5000/health → expect `"db":"mysql"`.
 
 ---
 
@@ -41,7 +41,7 @@ Health check: http://localhost:5000/health
 | `npm run dev` | Dev server (port from `PORT`, default 5000) |
 | `npm start` | Production |
 | `npm run prisma:generate` | Regenerate client after schema changes |
-| `npm run prisma:push` | Sync schema to PostgreSQL |
+| `npm run prisma:push` | Sync schema to MySQL |
 | `npm run seed` | Demo users, products, coupon `TOY10` |
 | `npm run prisma:studio` | Visual DB browser |
 
@@ -51,11 +51,11 @@ Health check: http://localhost:5000/health
 
 See `.env.example`. Minimum for local dev:
 
-- `DATABASE_URL`
+- `DATABASE_URL` — e.g. `mysql://USER:PASSWORD@localhost:3306/toyculture`
 - `PORT=5000`
 - `JWT_SECRET`
 
-Optional: `RAZORPAY_*`, `EMAIL`/`PASS`, `SHIPPING_ENFORCE_WHITELIST`, Google OAuth.
+Optional: split `DB_HOST` / `DB_USER` / … (see `config/databaseUrl.js`), `RAZORPAY_*`, `EMAIL`/`PASS`, `SHIPPING_ENFORCE_WHITELIST`, Google OAuth.
 
 ---
 

@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { trackAddToCart } from '../lib/analytics';
+import {
+  estimateDeliveryFee,
+  fetchShippingQuote,
+  resolveFreeShippingThreshold,
+  sumCartWeightKg,
+} from '../lib/shipping';
 
 const CartContext = createContext();
 
@@ -18,6 +24,8 @@ export const CartProvider = ({ children }) => {
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
+  const [quotedShippingFee, setQuotedShippingFee] = useState(null);
+  const [shippingMeta, setShippingMeta] = useState(null);
 
   useEffect(() => {
     try {
@@ -111,9 +119,51 @@ export const CartProvider = ({ children }) => {
     return sum + price * (item.quantity || 1);
   }, 0);
 
-  const shippingFee = subtotal >= 2000 || subtotal === 0 ? 0 : 99;
+  const totalWeightKg = useMemo(() => sumCartWeightKg(cart), [cart]);
+
+  useEffect(() => {
+    let alive = true;
+    if (cart.length === 0 || subtotal === 0) {
+      setQuotedShippingFee(0);
+      return undefined;
+    }
+
+    const fallback = estimateDeliveryFee(subtotal);
+    setQuotedShippingFee((prev) => (prev == null ? fallback : prev));
+
+    const timer = setTimeout(async () => {
+      try {
+        const quote = await fetchShippingQuote({
+          subtotal,
+          totalWeightKg,
+          items: cart.map((item) => {
+            const p = item.product || item;
+            return {
+              quantity: item.quantity || 1,
+              weight_kg: Number(p.weight_kg ?? 0.5) || 0.5,
+            };
+          }),
+        });
+        if (!alive) return;
+        setQuotedShippingFee(Number(quote.delivery_fee) || 0);
+        setShippingMeta(quote);
+      } catch {
+        if (!alive) return;
+        setQuotedShippingFee(fallback);
+      }
+    }, 200);
+
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [cart, subtotal, totalWeightKg]);
+
+  const shippingFee =
+    quotedShippingFee != null ? quotedShippingFee : estimateDeliveryFee(subtotal);
 
   const grandTotal = subtotal + shippingFee;
+  const freeShippingThreshold = resolveFreeShippingThreshold(shippingMeta);
 
   return (
     <CartContext.Provider
@@ -127,6 +177,9 @@ export const CartProvider = ({ children }) => {
         subtotal,
         shippingFee,
         grandTotal,
+        totalWeightKg,
+        shippingMeta,
+        freeShippingThreshold,
         isCartOpen,
         setIsCartOpen,
         toggleCart: () => setIsCartOpen(!isCartOpen),

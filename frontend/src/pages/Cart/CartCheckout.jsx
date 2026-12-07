@@ -21,11 +21,20 @@ import { requireLoginForPurchase } from '../../lib/requireLoginAction';
 import { accountIdentity, extractList, formatAddress } from '../../lib/accountHelpers';
 import { openRazorpayCheckout } from '../../lib/razorpayCheckout';
 import { trackBeginCheckout, trackPurchase } from '../../lib/analytics';
-import { fetchPincodeDelivery } from '../../lib/shipping';
+import { fetchPincodeDelivery, shippingFeeTooltip } from '../../lib/shipping';
 
 const CartCheckout = () => {
   const navigate = useNavigate();
-  const { cart, subtotal, shippingFee, grandTotal, clearCart, showToast } = useCart();
+  const {
+    cart,
+    subtotal,
+    shippingFee,
+    grandTotal,
+    clearCart,
+    showToast,
+    totalWeightKg,
+    shippingMeta,
+  } = useCart();
   const { currentUser, isLoggedIn, isBootstrapping, openAuthDrawer } = useAuth();
   const { displayName, displayEmail } = accountIdentity(currentUser);
   const [addresses, setAddresses] = useState([]);
@@ -47,6 +56,7 @@ const CartCheckout = () => {
       ? pinDelivery.delivery_fee
       : shippingFee;
   const payableTotal = Math.max(0, subtotal - couponDiscount + checkoutShippingFee);
+  const freeShipHintMeta = pinDelivery ?? shippingMeta;
 
   useEffect(() => {
     let alive = true;
@@ -102,7 +112,7 @@ const CartCheckout = () => {
     let alive = true;
     (async () => {
       try {
-        const info = await fetchPincodeDelivery(pin, subtotal);
+        const info = await fetchPincodeDelivery(pin, subtotal, totalWeightKg || 0);
         if (!alive) return;
         setPinDelivery(info);
         setPinCheckError(info.serviceable ? '' : info.message || 'Not serviceable');
@@ -120,7 +130,7 @@ const CartCheckout = () => {
     return () => {
       alive = false;
     };
-  }, [selectedAddress, addresses, subtotal, selectedPayment, showToast]);
+  }, [selectedAddress, addresses, subtotal, totalWeightKg, selectedPayment, showToast]);
 
   const checkoutTracked = useRef(false);
   useEffect(() => {
@@ -663,7 +673,7 @@ const CartCheckout = () => {
                 <div className="flex justify-between text-gray-600 items-center">
                   <span className="flex items-center gap-1.5 font-medium">
                     Shipping 
-                    <span className="w-3.5 h-3.5 border border-gray-300 rounded-full text-[9px] flex items-center justify-center text-gray-400 cursor-help" title="Free delivery on orders over ₹2,000">i</span>
+                    <span className="w-3.5 h-3.5 border border-gray-300 rounded-full text-[9px] flex items-center justify-center text-gray-400 cursor-help" title={shippingFeeTooltip(freeShipHintMeta ?? shippingMeta)}>i</span>
                   </span>
                   <span className={`font-bold ${checkoutShippingFee === 0 ? 'text-emerald-600' : 'text-gray-900'}`}>
                     {checkoutShippingFee === 0 ? 'FREE' : `₹${checkoutShippingFee.toLocaleString('en-IN')}`}
@@ -672,6 +682,11 @@ const CartCheckout = () => {
                 {checkoutShippingFee === 0 && (
                   <div className="text-[11px] text-emerald-600 -mt-1 font-semibold">Free shipping unlocked!</div>
                 )}
+                {Number(pinDelivery?.extra_delivery_fee) > 0 ? (
+                  <div className="text-[11px] text-slate-500 -mt-1">
+                    Includes ₹{Number(pinDelivery.extra_delivery_fee).toLocaleString('en-IN')} delivery surcharge for this pincode.
+                  </div>
+                ) : null}
               </div>
 
               <div className="hidden sm:flex justify-between items-center mb-6">
