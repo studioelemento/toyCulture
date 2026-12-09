@@ -24,7 +24,7 @@ import Coupons from './pages/MyAccount/Coupons';
 import ScrollToTop from './components/Common/ScrollToTop';
 import AppRouteSeo, { DocumentLang } from './components/Common/AppRouteSeo';
 import Analytics from './components/Common/Analytics';
-import ProtectedRoute from './components/auth/ProtectedRoute';
+import ProtectedRoute from './components/Auth/ProtectedRoute';
 
 export default function App() {
   return (
