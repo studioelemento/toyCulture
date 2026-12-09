@@ -29,10 +29,11 @@ export const addMoneyController = async (req, res, next) => {
     if (!Number.isFinite(numericAmount) || numericAmount < 1) {
       throw new ErrorWithStatus("Invalid Amount", HTTP_RES.BAD_REQUEST);
     }
-    const response = await addMoneyService(user, numericAmount);
+    const payment = await addMoneyService(user, numericAmount);
     return res.status(HTTP_RES.OK).json({
-      message: "Amount requested successfully",
-      data: response,
+      message: "Complete payment to add money to your wallet",
+      payment,
+      data: payment,
       status: "success",
     });
   } catch (error) {

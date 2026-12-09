@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../../lib/apiBase';
 import { productPath } from '../../lib/productSlug';
 import { 
   ArrowLeft, 
@@ -55,7 +56,7 @@ const CartPage = () => {
 
   useEffect(() => {
     const cartIds = new Set(cart.map((item) => item.id || item.product?.id));
-    fetch('/api/v1/products?limit=12&sort=createdAt&order=desc')
+    fetch(apiUrl('/api/v1/products?limit=12&sort=createdAt&order=desc'))
       .then((res) => res.json())
       .then((data) => {
         if (!data.success || !Array.isArray(data.data)) return;

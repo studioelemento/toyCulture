@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone, ShieldCheck, Heart } from 'lucide-react';
+import { apiUrl } from '../../lib/apiBase';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const Footer = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    fetch('/api/categories')
+    fetch(apiUrl('/api/categories'))
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data)) {

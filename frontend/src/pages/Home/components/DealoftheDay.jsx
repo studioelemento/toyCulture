@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShoppingCart, Star, Truck, Shield, Package } from 'lucide-react';
 import { useCart } from '../../../context/CartContext';
 import { mapApiProductCard, pickDealOfTheDay } from '../../../lib/storefrontProducts';
+import { apiUrl } from '../../../lib/apiBase';
 import { productPath } from '../../../lib/productSlug';
 
 export const DealoftheDay = () => {
@@ -35,7 +36,7 @@ export const DealoftheDay = () => {
 
   // Fetch deal product from database
   useEffect(() => {
-    fetch('/api/v1/products?limit=100')
+    fetch(apiUrl('/api/v1/products?limit=100'))
       .then((res) => res.json())
       .then((data) => {
         const list = data.success && Array.isArray(data.data) ? data.data : [];

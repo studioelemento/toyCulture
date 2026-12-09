@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useCart } from '../../../context/CartContext';
 import { useAuth } from '../../../context/AuthContext';
+import { apiUrl } from '../../../lib/apiBase';
 import { api } from '../../../lib/apiClient';
 import { requireLoginForReview } from '../../../lib/requireLoginAction';
 // Removed static import; product will be fetched via API
@@ -48,7 +49,7 @@ const SingleProduct = () => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        const res = await fetch(`/api/v1/products/${id}`);
+        const res = await fetch(apiUrl(`/api/v1/products/${id}`));
         if (!res.ok) throw new Error('Failed to fetch product');
         const data = await res.json();
         // Assuming API returns { success: true, data: {...} }
@@ -67,7 +68,7 @@ const SingleProduct = () => {
     if (!id) return;
     setReviewsLoading(true);
     try {
-      const res  = await fetch(`/api/reviews/${id}`);
+      const res  = await fetch(apiUrl(`/api/reviews/${id}`));
       const data = await res.json();
       if (res.ok && data.success) {
         setReviews(data.reviews || []);

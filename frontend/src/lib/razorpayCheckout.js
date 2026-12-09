@@ -29,11 +29,12 @@ function loadRazorpayScript() {
 
 export async function openRazorpayCheckout(payment, { onSuccess, onDismiss }) {
   const Razorpay = await loadRazorpayScript();
-  const key =
-    payment.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '';
+  const key = (payment.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID || '').trim();
 
-  if (!key) {
-    throw new Error('Razorpay key is not configured (VITE_RAZORPAY_KEY_ID)');
+  if (!key || key === 'your_razorpay_key_id') {
+    throw new Error(
+      'Razorpay is not configured. Set API keys in backend .env and VITE_RAZORPAY_KEY_ID in frontend .env (same Key ID as dashboard).'
+    );
   }
 
   return new Promise((resolve, reject) => {

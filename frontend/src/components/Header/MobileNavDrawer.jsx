@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { X, Search, ChevronRight, User, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { apiUrl } from '../../lib/apiBase';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const MobileNavDrawer = ({ isOpen, onClose }) => {
@@ -12,7 +13,7 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
 
   useEffect(() => {
     if (isOpen) {
-      fetch('/api/categories')
+      fetch(apiUrl('/api/categories'))
         .then((res) => res.json())
         .then((data) => {
           if (data.success && Array.isArray(data.data)) {

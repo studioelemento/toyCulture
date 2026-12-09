@@ -1,4 +1,5 @@
 import { getAccessToken } from './authStorage';
+import { apiUrl } from './apiBase';
 
 export class ApiError extends Error {
   constructor(message, status, payload) {
@@ -32,7 +33,7 @@ export async function apiRequest(path, options = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     ...options,
     headers,
     credentials: 'include',

@@ -4,6 +4,7 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
+    "postinstall": "node scripts/run-prisma.js generate",
     "dev": "nodemon app.js",
     "start": "node app.js",
     "prisma:generate": "node scripts/run-prisma.js generate",
@@ -13,7 +14,8 @@
     "seed": "node prisma/seed.js",
     "test:e2e-order": "node scripts/e2e-order-flow.mjs",
     "test:e2e-storefront": "node scripts/e2e-storefront-customer.mjs",
-    "test:e2e-shipping": "node scripts/e2e-shipping.mjs"
+    "test:e2e-shipping": "node scripts/e2e-shipping.mjs",
+    "check:razorpay": "node scripts/check-razorpay.mjs"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

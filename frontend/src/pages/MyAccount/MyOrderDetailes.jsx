@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { api } from '../../lib/apiClient';
+import { openRazorpayCheckout } from '../../lib/razorpayCheckout';
 import { accountIdentity, formatAddress, mapStoreOrder } from '../../lib/accountHelpers';
 
 export default function MyOrderDetailes() {
@@ -34,6 +35,38 @@ export default function MyOrderDetailes() {
 
   const [liveOrder, setLiveOrder] = React.useState(null);
   const [loading, setLoading] = React.useState(true);
+  const [payError, setPayError] = React.useState('');
+  const [isPaying, setIsPaying] = React.useState(false);
+
+  const orderStatusUpper = String(liveOrder?.status || '').toUpperCase();
+  const canPayOnline =
+    liveOrder?.payment_method === 'RAZORPAY' &&
+    String(liveOrder?.payment_status || '').toUpperCase() !== 'PAID' &&
+    !['CANCELLED', 'RETURNED', 'REFUNDED'].includes(orderStatusUpper);
+
+  const handlePayNow = async () => {
+    if (!id || isPaying) return;
+    setPayError('');
+    setIsPaying(true);
+    try {
+      const repay = await api.patch(`/api/order/${id}/repay`, {});
+      if (!repay.payment) {
+        throw new Error(repay.message || 'Could not start payment');
+      }
+      const rzResponse = await openRazorpayCheckout(repay.payment);
+      const verified = await api.post('/api/order/verify-payment', {
+        order_id: id,
+        razorpay_order_id: rzResponse.razorpay_order_id,
+        razorpay_payment_id: rzResponse.razorpay_payment_id,
+        razorpay_signature: rzResponse.razorpay_signature,
+      });
+      if (verified.data) setLiveOrder(verified.data);
+    } catch (err) {
+      setPayError(err.message || 'Payment was not completed.');
+    } finally {
+      setIsPaying(false);
+    }
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -545,7 +578,9 @@ export default function MyOrderDetailes() {
                 </div>
                 <div className="flex justify-between items-center text-slate-500">
                   <span>Transaction ID</span>
-                  <span className="font-mono text-slate-700 font-semibold">{liveOrder?.transaction_id || '—'}</span>
+                  <span className="font-mono text-slate-700 font-semibold break-all text-right max-w-[55%]">
+                    {liveOrder?.razorpay_payment_id || liveOrder?.transaction_id || '—'}
+                  </span>
                 </div>
                 <div className="flex justify-between items-center text-slate-500">
                   <span>Payment Date</span>
@@ -555,8 +590,24 @@ export default function MyOrderDetailes() {
 
               <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between">
                 <span className="text-xs text-slate-500 font-bold">Total Charged</span>
-                <span className="text-base font-black text-slate-900">₹{Number(displaySubtotal).toLocaleString('en-IN')}</span>
+                <span className="text-base font-black text-slate-900">₹{Number(displayTotal).toLocaleString('en-IN')}</span>
               </div>
+
+              {canPayOnline ? (
+                <div className="mt-4 space-y-2">
+                  {payError ? (
+                    <p className="text-xs text-red-600 font-medium">{payError}</p>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={handlePayNow}
+                    disabled={isPaying}
+                    className="w-full rounded-xl bg-[#F96515] hover:bg-[#e85a10] disabled:opacity-60 text-white text-sm font-bold py-3 transition-colors"
+                  >
+                    {isPaying ? 'Opening payment…' : `Pay now — ₹${Number(displayTotal).toLocaleString('en-IN')}`}
+                  </button>
+                </div>
+              ) : null}
             </div>
 
             {/* Order Summary Card */}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Award } from 'lucide-react';
+import { apiUrl } from '../../../lib/apiBase';
 import { buildBrandCards } from '../../../lib/brands';
 
 export const TopBrands = () => {
@@ -8,7 +9,7 @@ export const TopBrands = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/brands')
+    fetch(apiUrl('/api/brands'))
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data)) {

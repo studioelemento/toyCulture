@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Search, ShoppingBag, User, Menu, X, ChevronDown, LogOut } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { apiUrl } from '../../lib/apiBase';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const MainHeader = ({ onOpenMobileMenu }) => {
@@ -15,7 +16,7 @@ export const MainHeader = ({ onOpenMobileMenu }) => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch('/api/categories')
+    fetch(apiUrl('/api/categories'))
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data)) {

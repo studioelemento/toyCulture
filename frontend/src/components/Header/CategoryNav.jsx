@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, ChevronDown } from 'lucide-react';
+import { apiUrl } from '../../lib/apiBase';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const CategoryNav = () => {
@@ -30,7 +31,7 @@ export const CategoryNav = () => {
   }, [isCategoryMenuOpen]);
 
   useEffect(() => {
-    fetch('/api/categories')
+    fetch(apiUrl('/api/categories'))
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.data)) {

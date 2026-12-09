@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Search, ArrowRight, Gift, ShieldCheck, CreditCard, Truck, RotateCcw } from 'lucide-react';
+import { apiUrl } from '../../../lib/apiBase';
 import { DEFAULT_PRODUCT_IMAGE } from '../../../lib/storefrontProducts';
 
 export const Hero = () => {
@@ -10,7 +11,7 @@ export const Hero = () => {
 
   useEffect(() => {
     let alive = true;
-    fetch('/api/v1/products?limit=1&sort=createdAt&order=desc')
+    fetch(apiUrl('/api/v1/products?limit=1&sort=createdAt&order=desc'))
       .then((res) => res.json())
       .then((data) => {
         const image = data?.data?.[0]?.image;

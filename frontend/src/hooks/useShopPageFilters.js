@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { buildAgeGroupStats, getAgeGroupById } from '../lib/ageGroups';
 import { buildBrandCards } from '../lib/brands';
 import { buildCategoryCards } from '../lib/categories';
+import { apiUrl } from '../lib/apiBase';
 import { buildPriceBucketCounts, filterStorefrontProducts } from '../lib/shopFilters';
 
 export function useShopPageFilters() {
@@ -28,9 +29,9 @@ export function useShopPageFilters() {
       try {
         setErrorProducts(null);
         const [prodRes, catRes, brandRes] = await Promise.all([
-          fetch('/api/v1/products?limit=100'),
-          fetch('/api/categories'),
-          fetch('/api/brands'),
+          fetch(apiUrl('/api/v1/products?limit=100')),
+          fetch(apiUrl('/api/categories')),
+          fetch(apiUrl('/api/brands')),
         ]);
 
         if (!prodRes.ok) throw new Error('Failed to fetch products');

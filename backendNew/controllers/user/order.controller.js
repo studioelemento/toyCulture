@@ -1,7 +1,10 @@
 import { prisma } from "../../config/prisma.js";
 import { placeOrderValidator, orderSearchValidator } from "../../validators/orderValidator.js";
 import { createOrderService } from "../../services/user/order.service.js";
-import { verifyShopOrderPayment } from "../../services/user/orderPayment.service.js";
+import {
+  getRazorpayCheckoutForExistingOrder,
+  verifyShopOrderPayment,
+} from "../../services/user/orderPayment.service.js";
 import { validateCouponForUser } from "../../services/user/couponValidate.service.js";
 import ErrorWithStatus from "../../config/ErrorWithStatus.js";
 import { HTTP_RES } from "../../utils/CONSTANTS.js";
@@ -242,8 +245,22 @@ export const requestReturnItemController = async (req, res, next) => {
     return requestReturn(req, res, next);
 };
 
-export const repayOrderController = async (_req, res) => {
-    return res.status(200).json({ status: "success", message: "Repay endpoint ready" });
+export const repayOrderController = async (req, res, next) => {
+    try {
+        const currentUserEmail = req.email || req.user?.email;
+        if (!currentUserEmail) {
+            throw new ErrorWithStatus("Unauthorized", HTTP_RES.UNAUTHORIZED);
+        }
+        const { id } = req.params;
+        const payment = await getRazorpayCheckoutForExistingOrder(currentUserEmail, id);
+        return res.status(200).json({
+            status:  "success",
+            message: "Complete payment to confirm your order",
+            payment,
+        });
+    } catch (error) {
+        next(error);
+    }
 };
 
 export const cancelPayment = async (_req, res) => {

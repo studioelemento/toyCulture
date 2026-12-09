@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { apiUrl } from '../../../lib/apiBase';
 import { buildAgeGroupStats, SHOP_AGE_GROUPS } from '../../../lib/ageGroups';
 
 const skeletonCards = SHOP_AGE_GROUPS;
@@ -16,7 +17,7 @@ export const Shopbyage = () => {
     const load = async () => {
       try {
         setLoadError('');
-        const res = await fetch('/api/v1/products?limit=100&sort=name&order=asc');
+        const res = await fetch(apiUrl('/api/v1/products?limit=100&sort=name&order=asc'));
         if (!res.ok) throw new Error('Could not load products');
         const data = await res.json();
         const list = data.success && Array.isArray(data.data) ? data.data : [];

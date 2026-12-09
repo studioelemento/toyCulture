@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FolderTree } from 'lucide-react';
+import { apiUrl } from '../../../lib/apiBase';
 import { attachCategoryPreviewImages, buildCategoryCards, CATEGORY_COLOR_PALETTES } from '../../../lib/categories';
 
 export const ShopbyCategory = ({ variant = 'home' }) => {
@@ -16,8 +17,8 @@ export const ShopbyCategory = ({ variant = 'home' }) => {
       try {
         setLoadError('');
         const [catRes, prodRes] = await Promise.all([
-          fetch('/api/categories'),
-          fetch('/api/v1/products?limit=100'),
+          fetch(apiUrl('/api/categories')),
+          fetch(apiUrl('/api/v1/products?limit=100')),
         ]);
 
         if (!catRes.ok) throw new Error('Could not load categories');

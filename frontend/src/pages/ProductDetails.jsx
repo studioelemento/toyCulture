@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ShoppingCart, Heart, Star, Truck, ShieldCheck, RotateCcw, Check, Minus, Plus } from 'lucide-react';
+import { apiUrl } from '../lib/apiBase';
 import { useCart } from '../context/CartContext';
 
 export const ProductDetails = () => {
@@ -15,7 +16,7 @@ export const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`/api/v1/products/${id}`)
+    fetch(apiUrl(`/api/v1/products/${id}`))
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.data) {
