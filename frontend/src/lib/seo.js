@@ -4,8 +4,8 @@ const DEFAULT_TITLE =
 const DEFAULT_DESCRIPTION =
   'Buy toys online in India from Toy Culture – genuine Maisto, Bburago, LEGO, Hot Wheels, Hasbro & more. Shop by age, category and brand with pan-India delivery.';
 
-const DEFAULT_OG_IMAGE =
-  'https://toyculture.in/wp-content/uploads/2025/09/cropped-Toy-Culture-Logo-work-1-32x32.avif';
+/** Bundled PNG/JPEG in /public (WhatsApp/Facebook do not use tiny AVIF well). */
+const DEFAULT_OG_IMAGE_PATH = '/og-share.png';
 
 export function getSiteOrigin() {
   const configured = String(import.meta.env.VITE_SITE_URL || '').trim().replace(/\/$/, '');
@@ -14,6 +14,15 @@ export function getSiteOrigin() {
     return window.location.origin;
   }
   return 'https://toyculture.in';
+}
+
+/** Absolute HTTPS URL for Open Graph / WhatsApp (crawlers do not run JS). */
+export function resolveOgImage(image) {
+  const fromEnv = String(import.meta.env.VITE_OG_IMAGE || '').trim();
+  const raw = image || fromEnv || DEFAULT_OG_IMAGE_PATH;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const path = raw.startsWith('/') ? raw : `/${raw}`;
+  return `${getSiteOrigin()}${path}`;
 }
 
 export function buildAbsoluteUrl(pathname = '/', search = '') {
@@ -164,7 +173,9 @@ export function buildBreadcrumbJsonLd(items) {
 export const SEO_DEFAULTS = {
   title: DEFAULT_TITLE,
   description: DEFAULT_DESCRIPTION,
-  image: DEFAULT_OG_IMAGE,
+  get image() {
+    return resolveOgImage();
+  },
   siteName: SITE_NAME,
   type: 'website',
 };

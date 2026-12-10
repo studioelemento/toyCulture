@@ -4,6 +4,7 @@ import {
   SEO_DEFAULTS,
   buildAbsoluteUrl,
   formatPageTitle,
+  resolveOgImage,
   truncateDescription,
 } from '../../lib/seo';
 
@@ -74,12 +75,15 @@ function applyHead({
   upsertMeta('property', 'og:description', pageDescription);
   upsertMeta('property', 'og:url', canonical);
   upsertMeta('property', 'og:type', type || 'website');
-  upsertMeta('property', 'og:image', image || SEO_DEFAULTS.image);
+  const ogImage = resolveOgImage(image);
+  upsertMeta('property', 'og:image', ogImage);
+  upsertMeta('property', 'og:image:secure_url', ogImage);
+  upsertMeta('property', 'og:image:type', 'image/png');
   upsertMeta('property', 'og:site_name', siteName || SEO_DEFAULTS.siteName);
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', pageTitle);
   upsertMeta('name', 'twitter:description', pageDescription);
-  upsertMeta('name', 'twitter:image', image || SEO_DEFAULTS.image);
+  upsertMeta('name', 'twitter:image', ogImage);
 
   upsertCanonical(canonical);
   upsertJsonLd(jsonLd);
