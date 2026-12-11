@@ -12,6 +12,7 @@ import {
   Filter,
 } from "lucide-react";
 import { api } from "../lib/apiClient";
+import { storefrontUrl } from "../lib/storefrontUrl";
 
 const LOW_STOCK_THRESHOLD = 10;
 
@@ -268,7 +269,7 @@ export default function ProductList() {
                             <span className="hidden md:inline">Edit</span>
                           </Link>
                           <a
-                            href={`http://localhost:5173/product/${p.id}`}
+                            href={storefrontUrl(`/product/${p.id}`)}
                             target="_blank"
                             rel="noopener noreferrer"
                             title="View on Customer Storefront"

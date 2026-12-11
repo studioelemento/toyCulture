@@ -22,6 +22,7 @@ import {
   Sliders,
 } from "lucide-react";
 import { api } from "../lib/apiClient";
+import { storefrontUrl } from "../lib/storefrontUrl";
 
 const emptyProduct = {
   name: "",
@@ -654,7 +655,7 @@ export default function AddProduct() {
           </div>
           {msg.createdId && (
             <a
-              href={`http://localhost:5173/product/${msg.createdId}`}
+              href={storefrontUrl(`/product/${msg.createdId}`)}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 text-xs font-bold underline text-emerald-200 hover:text-white"

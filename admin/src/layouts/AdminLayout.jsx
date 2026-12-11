@@ -3,6 +3,7 @@ import { Link, useLocation, Outlet } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { api } from "../lib/apiClient";
+import { storefrontUrl } from "../lib/storefrontUrl";
 import {
   LayoutDashboard,
   Package,
@@ -149,7 +150,7 @@ export default function AdminLayout() {
 
           {/* Quick link to Storefront */}
           <a
-            href="http://localhost:5173"
+            href={storefrontUrl("/")}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-slate-800 to-slate-800/80 hover:from-slate-700 hover:to-slate-700/80 border border-slate-700/60 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-200 transition-all group"
@@ -203,7 +204,7 @@ export default function AdminLayout() {
               </nav>
             </div>
             <a
-              href="http://localhost:5173"
+              href={storefrontUrl("/")}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 bg-slate-800 border border-slate-700 rounded-xl py-3 text-xs font-bold text-slate-200"
@@ -249,7 +250,7 @@ export default function AdminLayout() {
               Log out
             </button>
             <a
-              href="http://localhost:5173/shop"
+              href={storefrontUrl("/shop")}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-amber-400 border border-slate-800 hover:border-amber-500/30 px-3 py-1.5 rounded-xl transition-all"
