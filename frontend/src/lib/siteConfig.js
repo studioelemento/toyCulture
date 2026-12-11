@@ -2,6 +2,13 @@
  * Public storefront config — set in .env / .env.production (VITE_*).
  */
 
+/** Bundled header/footer logo (not the OG social preview image). */
+export const DEFAULT_LOGO_PATH = '/brand-logo.avif';
+
+/** Fallback if bundled file missing — live site asset. */
+export const DEFAULT_LOGO_REMOTE =
+  'https://toyculture.in/wp-content/uploads/2025/09/TOY-CULTURE-1.avif';
+
 function trimOrigin(value) {
   return String(value || '').trim().replace(/\/$/, '');
 }
@@ -18,7 +25,7 @@ export function getSiteOrigin() {
 export function getLogoUrl() {
   const configured = String(import.meta.env.VITE_LOGO_URL || '').trim();
   if (configured) return configured;
-  return `${getSiteOrigin()}/og-share.png`;
+  return `${getSiteOrigin()}${DEFAULT_LOGO_PATH}`;
 }
 
 export function getSupportEmail() {

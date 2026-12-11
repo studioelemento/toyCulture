@@ -8,6 +8,8 @@ export default defineConfig(({ mode }) => {
   const siteUrl = (env.VITE_SITE_URL || 'http://localhost:5173').replace(/\/$/, '');
   const ogImage =
     env.VITE_OG_IMAGE?.trim() || `${siteUrl}/og-share.png`;
+  const logoUrl =
+    env.VITE_LOGO_URL?.trim() || `${siteUrl}/brand-logo.avif`;
 
   return {
   plugins: [
@@ -17,7 +19,8 @@ export default defineConfig(({ mode }) => {
       transformIndexHtml(html) {
         return html
           .replaceAll('__SITE_URL__', siteUrl)
-          .replaceAll('__OG_IMAGE__', ogImage);
+          .replaceAll('__OG_IMAGE__', ogImage)
+          .replaceAll('__LOGO_URL__', logoUrl);
       },
       closeBundle() {
         const dist = join(process.cwd(), 'dist');
