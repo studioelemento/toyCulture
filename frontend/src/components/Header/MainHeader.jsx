@@ -4,6 +4,7 @@ import { Search, ShoppingBag, User, Menu, X, ChevronDown, LogOut } from 'lucide-
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { apiUrl } from '../../lib/apiBase';
+import { getLogoUrl } from '../../lib/siteConfig';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const MainHeader = ({ onOpenMobileMenu }) => {
@@ -58,7 +59,7 @@ export const MainHeader = ({ onOpenMobileMenu }) => {
         {/* Site Logo */}
         <Link to="/" className="flex-shrink-0 flex items-center">
           <img
-            src="https://toyculture.in/wp-content/uploads/2025/09/TOY-CULTURE-1.avif"
+            src={getLogoUrl()}
             alt="ToyCulture Logo"
             className="h-10 md:h-12 w-auto object-contain"
           />

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, Phone, ShieldCheck, Heart } from 'lucide-react';
 import { apiUrl } from '../../lib/apiBase';
+import { getCompanyAddress, getLogoUrl, getSupportEmail } from '../../lib/siteConfig';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const Footer = () => {
@@ -67,7 +68,7 @@ export const Footer = () => {
         <div className="space-y-4">
           <Link to="/" className="inline-block">
             <img
-              src="https://toyculture.in/wp-content/uploads/2025/09/TOY-CULTURE-1.avif"
+              src={getLogoUrl()}
               alt="ToyCulture"
               className="h-10 w-auto bg-toyNavy p-2 rounded-lg"
             />
@@ -78,12 +79,12 @@ export const Footer = () => {
           <div className="space-y-2 text-gray-600 font-medium">
             <div className="flex items-start gap-2">
               <MapPin size={16} className="text-toyOrange flex-shrink-0 mt-0.5" />
-              <span>Revathy, Near Marthoma Church, Karakkamandapam, Trivandrum, Kerala 695020</span>
+              <span>{getCompanyAddress()}</span>
             </div>
             <div className="flex items-center gap-2">
               <Mail size={16} className="text-toyOrange flex-shrink-0" />
-              <a href="mailto:support@toyculture.in" className="hover:text-toyOrange transition-colors">
-                support@toyculture.in
+              <a href={`mailto:${getSupportEmail()}`} className="hover:text-toyOrange transition-colors">
+                {getSupportEmail()}
               </a>
             </div>
           </div>

@@ -22,6 +22,11 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { accountIdentity } from '../../lib/accountHelpers';
+import {
+  getSupportEmail,
+  getSupportWhatsApp,
+  getWhatsAppUrl,
+} from '../../lib/siteConfig';
 
 export default function HelpSupport() {
   const { currentUser, logout } = useAuth();
@@ -101,7 +106,7 @@ export default function HelpSupport() {
     {
       id: 10,
       question: 'How can I contact customer support?',
-      answer: 'You can fill out the form above, email us at support@toyculture.in, or chat with us on WhatsApp at +91 98765 43210 (Mon-Sat, 10 AM - 6 PM).'
+      answer: `You can fill out the form above, email us at ${getSupportEmail()}, or chat with us on WhatsApp at ${getSupportWhatsApp()} (Mon-Sat, 10 AM - 6 PM).`
     }
   ];
 
@@ -394,10 +399,10 @@ export default function HelpSupport() {
                         Email Support
                       </h4>
                       <a
-                        href="mailto:support@toyculture.in"
+                        href={`mailto:${getSupportEmail()}`}
                         className="text-xs font-bold text-[#2563EB] hover:underline mt-0.5 block"
                       >
-                        support@toyculture.in
+                        {getSupportEmail()}
                       </a>
                     </div>
                   </div>
@@ -412,12 +417,12 @@ export default function HelpSupport() {
                         WhatsApp Support
                       </h4>
                       <a
-                        href="https://wa.me/919876543210"
+                        href={getWhatsAppUrl()}
                         target="_blank"
                         rel="noreferrer"
                         className="text-xs font-bold text-slate-800 hover:text-emerald-600 mt-0.5 block"
                       >
-                        +91 98765 43210
+                        {getSupportWhatsApp()}
                       </a>
                       <p className="text-[11px] text-slate-400 font-medium">
                         (Mon - Sat, 10 AM - 6 PM)

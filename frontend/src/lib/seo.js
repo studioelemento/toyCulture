@@ -1,3 +1,5 @@
+import { getSiteOrigin } from './siteConfig';
+
 const SITE_NAME = 'Toy Culture';
 const DEFAULT_TITLE =
   'Toy Culture — Buy Toys Online in India | Maisto, Bburago, Smartivity, Ratnas & More';
@@ -7,14 +9,7 @@ const DEFAULT_DESCRIPTION =
 /** Bundled PNG/JPEG in /public (WhatsApp/Facebook do not use tiny AVIF well). */
 const DEFAULT_OG_IMAGE_PATH = '/og-share.png';
 
-export function getSiteOrigin() {
-  const configured = String(import.meta.env.VITE_SITE_URL || '').trim().replace(/\/$/, '');
-  if (configured) return configured;
-  if (typeof window !== 'undefined' && window.location?.origin) {
-    return window.location.origin;
-  }
-  return 'https://toyculture.in';
-}
+export { getSiteOrigin } from './siteConfig';
 
 /** Absolute HTTPS URL for Open Graph / WhatsApp (crawlers do not run JS). */
 export function resolveOgImage(image) {

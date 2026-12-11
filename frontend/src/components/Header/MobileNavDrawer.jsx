@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { X, Search, ChevronRight, User, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { apiUrl } from '../../lib/apiBase';
+import { getLogoUrl } from '../../lib/siteConfig';
 import { buildCategoryCards } from '../../lib/categories';
 
 export const MobileNavDrawer = ({ isOpen, onClose }) => {
@@ -47,7 +48,7 @@ export const MobileNavDrawer = ({ isOpen, onClose }) => {
         {/* Header section */}
         <div className="bg-toyNavy text-white p-4 flex items-center justify-between">
           <img
-            src="https://toyculture.in/wp-content/uploads/2025/09/TOY-CULTURE-1.avif"
+            src={getLogoUrl()}
             alt="ToyCulture"
             className="h-8 w-auto object-contain"
           />

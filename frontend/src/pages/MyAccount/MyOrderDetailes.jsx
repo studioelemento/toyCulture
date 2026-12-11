@@ -26,6 +26,7 @@ import { useCart } from '../../context/CartContext';
 import { api } from '../../lib/apiClient';
 import { openRazorpayCheckout } from '../../lib/razorpayCheckout';
 import { accountIdentity, formatAddress, mapStoreOrder } from '../../lib/accountHelpers';
+import { getSupportContactLine } from '../../lib/siteConfig';
 
 export default function MyOrderDetailes() {
   const { currentUser, logout } = useAuth();
@@ -184,7 +185,7 @@ export default function MyOrderDetailes() {
             Order Details
           </h1>
           <button
-            onClick={() => alert('Need Help? Contact support@toyculture.in | +91 98765 43210')}
+            onClick={() => alert(`Need Help? Contact ${getSupportContactLine()}`)}
             className="p-1 text-[#0B1B3D] hover:text-[#F96515] transition-colors"
             aria-label="Help & Support"
           >
@@ -361,7 +362,7 @@ export default function MyOrderDetailes() {
                     Buy Again
                   </button>
                   <button
-                    onClick={() => alert('Support line: support@toyculture.in | +91 98765 43210')}
+                    onClick={() => alert(`Support line: ${getSupportContactLine()}`)}
                     className="text-xs font-bold text-white bg-[#F96515] hover:bg-[#EA580C] px-5 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 shadow-xs"
                   >
                     <Headphones size={15} />

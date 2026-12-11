@@ -15,4 +15,4 @@ Disallow: /help-support
 Disallow: /support
 Disallow: /coupons
 
-Sitemap: https://toyculture.in/sitemap.xml
+Sitemap: __SITE_URL__/sitemap.xml
