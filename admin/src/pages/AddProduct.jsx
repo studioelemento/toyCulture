@@ -1467,7 +1467,7 @@ export default function AddProduct() {
         </div>
 
         {/* Live Customer Storefront Card Preview (4 cols) */}
-        <div className="lg:col-span-4 space-y-3 sticky top-24">
+        <div className="lg:col-span-4 space-y-3 lg:sticky lg:top-24">
           <div className="flex items-center justify-between text-xs px-1">
             <span className="font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
               <Eye className="w-3.5 h-3.5 text-indigo-400" />

@@ -108,32 +108,33 @@ export default function Dashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto">
             <button
+              type="button"
               onClick={fetchData}
               title="Refresh"
-              className="p-2.5 bg-slate-800/60 hover:bg-slate-700/60 border border-slate-700 text-slate-300 rounded-xl transition-all"
+              className="min-h-11 min-w-11 flex items-center justify-center p-2.5 bg-slate-800/60 hover:bg-slate-700/60 border border-slate-700 text-slate-300 rounded-xl transition-all"
             >
               <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-indigo-400" : ""}`} />
             </button>
             <Link
               to="/products/new"
-              className="flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black px-4 py-2.5 rounded-xl shadow-lg shadow-orange-500/20 transition-all active:scale-95"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black px-4 py-2.5 rounded-xl shadow-lg shadow-orange-500/20 transition-all active:scale-95 min-h-11"
             >
-              <PlusCircle className="w-4 h-4" />
+              <PlusCircle className="w-4 h-4 shrink-0" />
               <span>Add New Toy</span>
             </Link>
             <Link
               to="/customers"
-              className="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 text-white border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 text-white border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all min-h-11"
             >
-              <span>Manage Customers</span>
+              <span>Customers</span>
             </Link>
             <Link
               to="/products"
-              className="flex items-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 text-white border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-slate-800/80 hover:bg-slate-700/80 text-white border border-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl transition-all min-h-11"
             >
-              <span>Manage Products</span>
+              <span>Products</span>
             </Link>
           </div>
         </div>
@@ -269,8 +270,8 @@ export default function Dashboard() {
               <thead className="bg-[#121A2F]/60 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-indigo-950/40">
                 <tr>
                   <th className="py-3 px-4 sm:px-6">Product</th>
-                  <th className="py-3 px-4">Brand</th>
-                  <th className="py-3 px-4">Category</th>
+                  <th className="py-3 px-4 hidden md:table-cell">Brand</th>
+                  <th className="py-3 px-4 hidden lg:table-cell">Category</th>
                   <th className="py-3 px-4">Price / MRP</th>
                   <th className="py-3 px-4">Stock</th>
                 </tr>
@@ -297,8 +298,8 @@ export default function Dashboard() {
                           </div>
                         </div>
                       </td>
-                      <td className="py-3.5 px-4 text-xs font-semibold text-slate-300">{p.brand || "—"}</td>
-                      <td className="py-3.5 px-4 text-xs">
+                      <td className="py-3.5 px-4 text-xs font-semibold text-slate-300 hidden md:table-cell">{p.brand || "—"}</td>
+                      <td className="py-3.5 px-4 text-xs hidden lg:table-cell">
                         <span className="bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-lg font-medium text-[11px]">
                           {p.category || "General"}
                         </span>
