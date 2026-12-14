@@ -524,7 +524,7 @@ export default function MyOrder() {
       </div>
 
       {/* ================= MOBILE BOTTOM NAVIGATION BAR (matching mobile screenshot) ================= */}
-      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200/80 px-6 py-2.5 flex items-center justify-between shadow-lg">
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-slate-200/80 px-6 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center justify-between shadow-lg">
         <Link
           to="/"
           className="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition-colors"
@@ -540,8 +540,8 @@ export default function MyOrder() {
           <span className="text-[10px] font-bold">Categories</span>
         </Link>
         <Link
-          to="/account"
-          className="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition-colors"
+          to="/account/wishlist"
+          className="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-600 transition-colors min-w-[4rem] py-1"
         >
           <Heart size={20} />
           <span className="text-[10px] font-bold">Wishlist</span>

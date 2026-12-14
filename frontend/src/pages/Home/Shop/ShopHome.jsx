@@ -97,7 +97,7 @@ const ShopHome = () => {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-4 md:mb-6">
           <div>
-            <h1 className="text-[32px] md:text-[40px] font-black text-[#0F243E] leading-tight">
+            <h1 className="text-[32px] md:text-[40px] font-black text-[#0F243E] leading-tight break-words line-clamp-3">
               {pageTitle}
             </h1>
             <p className="text-gray-500 text-[15px] mt-1">
@@ -108,7 +108,7 @@ const ShopHome = () => {
           </div>
 
           {/* Mobile Filter & Sort Buttons */}
-          <div className="grid grid-cols-2 gap-3 md:hidden mt-2">
+          <div className="grid grid-cols-2 gap-3 lg:hidden mt-2">
             <button
               onClick={() => setIsMobileFilterOpen(true)}
               className="flex items-center justify-center gap-2 bg-white border border-gray-200 rounded-lg py-2.5 text-[#0F243E] font-bold shadow-sm active:bg-gray-50"
@@ -125,7 +125,7 @@ const ShopHome = () => {
             </button>
           </div>
 
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <div className="flex items-center gap-2">
               <span className="text-gray-600 text-[14px]">Sort by</span>
               <div className="relative">
@@ -499,7 +499,7 @@ const ShopHome = () => {
 
       {/* Mobile Filter Modal */}
       {isMobileFilterOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
           {/* Backdrop */}
           <div
             className="absolute inset-0 bg-[#0F243E]/40 backdrop-blur-[2px] transition-opacity"
@@ -619,7 +619,11 @@ const ShopHome = () => {
             {/* Footer Buttons */}
             <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-4 pb-6 flex gap-3 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
               <button
-                onClick={() => setIsMobileFilterOpen(false)}
+                type="button"
+                onClick={() => {
+                  clearAllFilters();
+                  setIsMobileFilterOpen(false);
+                }}
                 className="flex-1 border border-gray-200 rounded-xl py-3.5 text-[#0F243E] font-bold text-[15px] hover:bg-gray-50 active:scale-[0.98] transition-all"
               >
                 Clear All
@@ -638,7 +642,7 @@ const ShopHome = () => {
 
       {/* Mobile Sort Modal */}
       {isMobileSortOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col justify-end md:hidden">
+        <div className="fixed inset-0 z-50 flex flex-col justify-end lg:hidden">
           {/* Backdrop */}
           <div
             className="absolute inset-0 bg-[#0F243E]/40 backdrop-blur-[2px] transition-opacity"

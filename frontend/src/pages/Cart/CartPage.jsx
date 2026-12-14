@@ -267,7 +267,7 @@ const CartPage = () => {
 
           {/* Right Column: Order Summary */}
           <div className="lg:w-1/3">
-            <div className="bg-[#f8fafc] sm:bg-white rounded-2xl sm:shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] sm:border border-gray-100 p-5 sm:p-6 lg:p-7 sticky top-6 mt-2 sm:mt-0">
+            <div className="bg-[#f8fafc] sm:bg-white rounded-2xl sm:shadow-[0_2px_10px_-3px_rgba(6,81,237,0.1)] sm:border border-gray-100 p-5 sm:p-6 lg:p-7 sticky top-[4.5rem] lg:top-6 mt-2 sm:mt-0">
               <h2 className="text-xl font-bold text-[#0F243E] mb-6">Order Summary</h2>
               
               <div className="space-y-4 text-[15px] mb-6 border-b border-gray-200/60 pb-6">

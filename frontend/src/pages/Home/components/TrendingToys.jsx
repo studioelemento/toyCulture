@@ -45,7 +45,7 @@ export const TrendingToys = () => {
   };
 
   return (
-    <section className="w-full bg-[#FAF9F5] py-8 sm:py-10 md:py-14 relative">
+    <section className="w-full bg-[#FAF9F5] py-8 sm:py-10 md:py-14 relative overflow-x-hidden">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12">
         
         {/* Section Header */}

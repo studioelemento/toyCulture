@@ -50,7 +50,7 @@ export const MainHeader = ({ onOpenMobileMenu }) => {
         {/* Mobile Menu Toggle Button */}
         <button
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 text-white hover:text-toyOrange transition-colors"
+          className="lg:hidden min-h-11 min-w-11 flex items-center justify-center p-2 text-white hover:text-toyOrange transition-colors"
           aria-label="Open mobile menu"
         >
           <Menu size={24} />

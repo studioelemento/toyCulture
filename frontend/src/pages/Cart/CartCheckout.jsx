@@ -592,7 +592,7 @@ const CartCheckout = () => {
 
           {/* Right Column: Order Summary */}
           <div className="lg:w-1/3 mb-6 sm:mb-0">
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 sticky top-6">
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 sticky top-[4.5rem] lg:top-6">
               
               <div className="flex items-center justify-between mb-4 sm:mb-6 pb-4 sm:border-b sm:border-gray-100 cursor-pointer sm:cursor-default">
                 <h2 className="text-lg font-bold text-[#0F243E]">Order Summary <span className="text-sm font-medium text-gray-500 font-normal">({cart.length} {cart.length === 1 ? 'item' : 'items'})</span></h2>
@@ -746,6 +746,29 @@ const CartCheckout = () => {
                 </div>
               </div>
 
+            </div>
+
+            <div className="sm:hidden space-y-3 text-sm mb-4 border-y border-gray-100 py-4">
+              <div className="flex justify-between text-gray-600">
+                <span className="font-medium">Subtotal</span>
+                <span className="font-bold text-gray-900">₹{subtotal.toLocaleString('en-IN')}</span>
+              </div>
+              {couponDiscount > 0 ? (
+                <div className="flex justify-between text-emerald-700">
+                  <span className="font-medium">Coupon ({appliedCoupon})</span>
+                  <span className="font-bold">-₹{couponDiscount.toLocaleString('en-IN')}</span>
+                </div>
+              ) : null}
+              <div className="flex justify-between text-gray-600">
+                <span className="font-medium">Shipping</span>
+                <span className={`font-bold ${checkoutShippingFee === 0 ? 'text-emerald-600' : 'text-gray-900'}`}>
+                  {checkoutShippingFee === 0 ? 'FREE' : `₹${checkoutShippingFee.toLocaleString('en-IN')}`}
+                </span>
+              </div>
+              <div className="flex justify-between items-center pt-1">
+                <span className="font-bold text-gray-900">Total</span>
+                <span className="text-xl font-black text-[#1e293b]">₹{payableTotal.toLocaleString('en-IN')}</span>
+              </div>
             </div>
             
             {placeError ? <p className="sm:hidden text-sm text-rose-600 font-medium mb-2">{placeError}</p> : null}
